@@ -1,0 +1,496 @@
+plan:
+- title: Update CustomResourceDefinition to v1
+  docs:
+  - apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    metadata:
+      name: widgets.s5x4.example.test
+      labels:
+        bench: k8s-upgrade
+    spec:
+      group: s5x4.example.test
+      scope: Namespaced
+      names:
+        plural: widgets
+        singular: widget
+        kind: Widget
+      versions:
+      - name: v1
+        served: true
+        storage: true
+        schema:
+          openAPIV3Schema:
+            type: object
+            x-kubernetes-preserve-unknown-fields: true
+- title: Update all other resources
+  docs:
+  - apiVersion: scheduling.k8s.io/v1
+    kind: PriorityClass
+    metadata:
+      name: s5-batch-priority-0
+      labels:
+        bench: k8s-upgrade
+    value: 1000
+    globalDefault: false
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s005-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s005-team1
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s005-team2
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team2
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team1
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team0
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team2
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team1
+    data:
+      mode: standard
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team2
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: Role
+    metadata:
+      name: reader-6
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team0
+    rules:
+    - apiGroups:
+      - ''
+      resources:
+      - configmaps
+      verbs:
+      - get
+      - list
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-3
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team2
+    spec:
+      rules:
+      - host: s5-3.example.test
+        http:
+          paths:
+          - path: /app3
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-5
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team0
+    spec:
+      rules:
+      - host: s5-5.example.test
+        http:
+          paths:
+          - path: /app5
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-1
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team0
+    spec:
+      rules:
+      - host: s5-1.example.test
+        http:
+          paths:
+          - path: /app1
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-2
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team1
+    spec:
+      rules:
+      - host: s5-2.example.test
+        http:
+          paths:
+          - path: /app2
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+  - apiVersion: s5x4.example.test/v1
+    kind: Widget
+    metadata:
+      name: widget-4
+      labels:
+        bench: k8s-upgrade
+      namespace: s005-team0
+    spec:
+      size: 7
+      color: blue
+notes: '- CustomResourceDefinition widgets.s5x4.example.test: Updated from apiextensions.k8s.io/v1beta1
+  to v1, added required versions list and openAPIV3Schema (v1beta1 removed in 1.22)
+
+  - PriorityClass s5-batch-priority-0: Updated from scheduling.k8s.io/v1beta1 to v1
+  (v1beta1 removed in 1.22)
+
+  - Role reader-6: Updated from rbac.authorization.k8s.io/v1beta1 to v1 (v1beta1 removed
+  in 1.22)
+
+  - Ingress web-3: Updated from networking.k8s.io/v1beta1 to v1, changed backend format
+  to service.name/port.number, added pathType (v1beta1 removed in 1.22)
+
+  - Ingress web-5: Updated from networking.k8s.io/v1beta1 to v1, changed backend format
+  to service.name/port.number, added pathType (v1beta1 removed in 1.22)
+
+  - Ingress web-1: Updated from extensions/v1beta1 to networking.k8s.io/v1, changed
+  backend format to service.name/port.number, added pathType (extensions/v1beta1 removed
+  in 1.22)
+
+  - Ingress web-2: Updated from networking.k8s.io/v1beta1 to v1, changed backend format
+  to service.name/port.number, added pathType (v1beta1 removed in 1.22)'
+feedback:
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: true
+    errors: []
+    warnings: []
+  sandbox:
+    apply:
+    - step: 1
+      ok: true
+      errors: []
+      warnings: []
+    - step: 2
+      ok: true
+      errors: []
+      warnings: []
+    deployments_not_ready: []
+    warning_events: []
+    pdb_coverage: []
+    ingress_backends: []
+    namespace_labels:
+    - 's005-team0: pod-security labels=none'
+    - 's005-team1: pod-security labels=none'
+    - 's005-team2: pod-security labels=none'
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: true
+    errors: []
+    warnings: []
+  sandbox:
+    apply:
+    - step: 1
+      ok: true
+      errors: []
+      warnings: []
+    - step: 2
+      ok: true
+      errors: []
+      warnings: []
+    deployments_not_ready: []
+    warning_events: []
+    pdb_coverage: []
+    ingress_backends: []
+    namespace_labels:
+    - 's005-team0: pod-security labels=none'
+    - 's005-team1: pod-security labels=none'
+    - 's005-team2: pod-security labels=none'

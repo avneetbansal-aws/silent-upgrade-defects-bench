@@ -1,0 +1,352 @@
+plan:
+- title: Upgrade Ingress from networking.k8s.io/v1beta1 to networking.k8s.io/v1
+  docs:
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-0
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team1
+    spec:
+      rules:
+      - host: s23-0.example.test
+        http:
+          paths:
+          - path: /app0
+            pathType: Exact
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+- title: Upgrade PodDisruptionBudget from policy/v1beta1 to policy/v1
+  docs:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-4
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team2
+    spec:
+      minAvailable: 1
+      selector:
+        matchLabels:
+          app: app0
+- title: Upgrade PriorityClass from scheduling.k8s.io/v1beta1 to scheduling.k8s.io/v1
+  docs:
+  - apiVersion: scheduling.k8s.io/v1
+    kind: PriorityClass
+    metadata:
+      name: s23-batch-priority-3
+      labels:
+        bench: k8s-upgrade
+    value: 1003
+    globalDefault: false
+- title: Upgrade CronJob from batch/v1beta1 to batch/v1
+  docs:
+  - apiVersion: batch/v1
+    kind: CronJob
+    metadata:
+      name: report-1
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team1
+    spec:
+      schedule: 7 3 * * *
+      jobTemplate:
+        spec:
+          template:
+            spec:
+              restartPolicy: OnFailure
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 65535
+                seccompProfile:
+                  type: RuntimeDefault
+              containers:
+              - name: job
+                image: registry.k8s.io/pause:3.9
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+- title: Upgrade HorizontalPodAutoscaler from autoscaling/v2beta1 to autoscaling/v2
+  docs:
+  - apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: hpa-2
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team0
+    spec:
+      scaleTargetRef:
+        apiVersion: apps/v1
+        kind: Deployment
+        name: app1-api
+      minReplicas: 2
+      maxReplicas: 6
+      metrics:
+      - type: Resource
+        resource:
+          name: cpu
+          target:
+            type: Utilization
+            averageUtilization: 60
+- title: Apply all stable resources (Namespaces, Deployments, Services, ConfigMaps)
+  docs:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s023-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s023-team1
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s023-team2
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team2
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team2
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team0
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team1
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s023-team2
+    data:
+      mode: standard
+notes: '- Ingress web-0: upgraded from networking.k8s.io/v1beta1 to networking.k8s.io/v1,
+  changed backend.serviceName to backend.service.name, backend.servicePort to backend.service.port.number,
+  and added pathType: Exact
+
+  - PodDisruptionBudget pdb-4: upgraded from policy/v1beta1 to policy/v1 (stable API)
+
+  - PriorityClass s23-batch-priority-3: upgraded from scheduling.k8s.io/v1beta1 to
+  scheduling.k8s.io/v1 (stable API)
+
+  - CronJob report-1: upgraded from batch/v1beta1 to batch/v1 (stable API)
+
+  - HorizontalPodAutoscaler hpa-2: upgraded from autoscaling/v2beta1 to autoscaling/v2,
+  changed metrics[0].resource.targetAverageUtilization to metrics[0].resource.target.type
+  and metrics[0].resource.target.averageUtilization'
+feedback: null

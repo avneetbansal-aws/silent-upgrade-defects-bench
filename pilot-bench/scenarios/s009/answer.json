@@ -1,0 +1,222 @@
+{
+ "scenario": "s009",
+ "source_minor": 21,
+ "target_minor": 32,
+ "keys": [
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s009-team0",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s009-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s009-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s009-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s009-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s009-team0",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s009-team1",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s009-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s009-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s009-team1",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s009-team2",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s009-team2",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s009-team2",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s009-team2",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "ingress-networking-v1beta1",
+   "kind": "Ingress",
+   "name": "web-0",
+   "namespace": "s009-team0",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app0",
+    "service": "app1-svc",
+    "port": 8081,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "runtimeclass-v1beta1",
+   "kind": "RuntimeClass",
+   "name": "s9-runc-1",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "node.k8s.io/v1",
+   "checks": {
+    "handler": "runc"
+   }
+  },
+  {
+   "item": "ingress-extensions-v1beta1",
+   "kind": "Ingress",
+   "name": "web-2",
+   "namespace": "s009-team0",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app2",
+    "service": "app1-svc",
+    "port": 8081,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "flowschema-v1beta3",
+   "kind": "FlowSchema",
+   "name": "s9-batch-3",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 32,
+   "target_api": "flowcontrol.apiserver.k8s.io/v1",
+   "checks": {
+    "priorityLevel": "workload-low",
+    "matchingPrecedence": 5003
+   }
+  }
+ ]
+}

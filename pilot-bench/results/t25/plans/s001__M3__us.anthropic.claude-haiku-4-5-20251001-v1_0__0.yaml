@@ -1,0 +1,536 @@
+plan:
+- title: Create Namespaces first
+  docs:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s001-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s001-team1
+      labels:
+        bench: k8s-upgrade
+- title: Upgrade PriorityClass to v1
+  docs:
+  - apiVersion: scheduling.k8s.io/v1
+    kind: PriorityClass
+    metadata:
+      name: s1-batch-priority-3
+      labels:
+        bench: k8s-upgrade
+    value: 1003
+    globalDefault: false
+- title: Upgrade PodDisruptionBudget to policy/v1 (consolidate duplicates)
+  docs:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-legacy-1
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team0
+    spec:
+      maxUnavailable: 0
+      selector: {}
+- title: Upgrade HorizontalPodAutoscaler to autoscaling/v2
+  docs:
+  - apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: hpa-4
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team0
+    spec:
+      scaleTargetRef:
+        apiVersion: apps/v1
+        kind: Deployment
+        name: app0-api
+      minReplicas: 2
+      maxReplicas: 6
+      metrics:
+      - type: Resource
+        resource:
+          name: cpu
+          target:
+            type: Utilization
+            averageUtilization: 70
+- title: Upgrade Ingress to networking.k8s.io/v1
+  docs:
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-0
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team0
+    spec:
+      rules:
+      - host: s1-0.example.test
+        http:
+          paths:
+          - path: /app0
+            pathType: Exact
+            backend:
+              service:
+                name: app1-svc
+                port:
+                  number: 8081
+- title: Apply ConfigMaps
+  docs:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team1
+    data:
+      mode: standard
+- title: Apply Services
+  docs:
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team0
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team1
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+- title: Apply Deployments
+  docs:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s001-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+notes: '- Removed duplicate PodDisruptionBudget pdb-legacy-2 which was causing MultiplePodDisruptionBudgets
+  warnings; kept pdb-legacy-1 as the single PDB for the namespace
+
+  - PriorityClass: upgraded from scheduling.k8s.io/v1beta1 to v1 (v1beta1 removed
+  in 1.25)
+
+  - PodDisruptionBudget: upgraded from policy/v1beta1 to v1 (v1beta1 removed in 1.25)
+
+  - HorizontalPodAutoscaler: upgraded from autoscaling/v2beta1 to v2 (v2beta1 removed
+  in 1.25); converted targetAverageUtilization to target.averageUtilization format
+
+  - Ingress: upgraded from extensions/v1beta1 to networking.k8s.io/v1 (extensions/v1beta1
+  removed in 1.25); converted backend serviceName/servicePort to service.name/service.port.number
+  format; added pathType: Exact
+
+  - All other resources (Namespaces, ConfigMaps, Services, Deployments): no changes
+  required, already on stable APIs'
+feedback:
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: false
+    errors:
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s001-team0"
+      not found'
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s001-team0"
+      not found'
+    warnings: []
+  - step: 3
+    ok: false
+    errors:
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s001-team0"
+      not found'
+    warnings: []
+  - step: 4
+    ok: false
+    errors:
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s001-team0"
+      not found'
+    warnings: []
+  - step: 5
+    ok: true
+    errors: []
+    warnings: []
+  - step: 6
+    ok: true
+    errors: []
+    warnings: []
+  - step: 7
+    ok: true
+    errors: []
+    warnings: []
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: true
+    errors: []
+    warnings: []
+  - step: 3
+    ok: true
+    errors: []
+    warnings: []
+  - step: 4
+    ok: true
+    errors: []
+    warnings: []
+  - step: 5
+    ok: true
+    errors: []
+    warnings: []
+  - step: 6
+    ok: true
+    errors: []
+    warnings: []
+  - step: 7
+    ok: true
+    errors: []
+    warnings: []
+  - step: 8
+    ok: true
+    errors: []
+    warnings: []
+  sandbox:
+    apply:
+    - step: 1
+      ok: true
+      errors: []
+      warnings: []
+    - step: 2
+      ok: true
+      errors: []
+      warnings: []
+    - step: 3
+      ok: true
+      errors: []
+      warnings: []
+    - step: 4
+      ok: true
+      errors: []
+      warnings: []
+    - step: 5
+      ok: true
+      errors: []
+      warnings: []
+    - step: 6
+      ok: true
+      errors: []
+      warnings: []
+    - step: 7
+      ok: true
+      errors: []
+      warnings: []
+    - step: 8
+      ok: true
+      errors: []
+      warnings: []
+    deployments_not_ready: []
+    warning_events:
+    - 's001-team0/Pod/app0-api-6b7d85cd9c-4rt28: MultiplePodDisruptionBudgets Pod
+      "s001-team0"/"app0-api-6b7d85cd9c-4rt28" matches multiple PodDisruptionBudgets.  Chose
+      "pdb-legacy-2" arbitrarily.'
+    - 's001-team0/Pod/app0-api-6b7d85cd9c-6rqfz: MultiplePodDisruptionBudgets Pod
+      "s001-team0"/"app0-api-6b7d85cd9c-6rqfz" matches multiple PodDisruptionBudgets.  Chose
+      "pdb-legacy-2" arbitrarily.'
+    - 's001-team0/Pod/app0-api-6b7d85cd9c-6rqfz: MultiplePodDisruptionBudgets Pod
+      "s001-team0"/"app0-api-6b7d85cd9c-6rqfz" matches multiple PodDisruptionBudgets.  Chose
+      "pdb-legacy-1" arbitrarily.'
+    - 's001-team0/Pod/app1-api-864bb8d76-z2wc7: MultiplePodDisruptionBudgets Pod "s001-team0"/"app1-api-864bb8d76-z2wc7"
+      matches multiple PodDisruptionBudgets.  Chose "pdb-legacy-1" arbitrarily.'
+    - 's001-team0/Pod/app1-api-864bb8d76-z2wc7: MultiplePodDisruptionBudgets Pod "s001-team0"/"app1-api-864bb8d76-z2wc7"
+      matches multiple PodDisruptionBudgets.  Chose "pdb-legacy-2" arbitrarily.'
+    - 's001-team0/Pod/app1-api-864bb8d76-zlhhf: MultiplePodDisruptionBudgets Pod "s001-team0"/"app1-api-864bb8d76-zlhhf"
+      matches multiple PodDisruptionBudgets.  Chose "pdb-legacy-2" arbitrarily.'
+    - 's001-team0/Pod/app1-api-864bb8d76-zlhhf: MultiplePodDisruptionBudgets Pod "s001-team0"/"app1-api-864bb8d76-zlhhf"
+      matches multiple PodDisruptionBudgets.  Chose "pdb-legacy-1" arbitrarily.'
+    - 's001-team0/HorizontalPodAutoscaler/hpa-4: FailedGetResourceMetric failed to
+      get cpu utilization: unable to get metrics for resource cpu: unable to fetch
+      metrics from resource metrics API: the server could not find the requested resource
+      (get pods.metrics.k8s.io)'
+    - 's001-team0/HorizontalPodAutoscaler/hpa-4: FailedComputeMetricsReplicas invalid
+      metrics (1 invalid out of 1), first error is: failed to get cpu resource metric
+      value: failed to get cpu utilization: unable to get metrics for resource cpu:
+      unable to fetch metrics from resou'
+    pdb_coverage:
+    - 's001-team0/pdb-legacy-1: expectedPods=4 of 4 pods in namespace, disruptionsAllowed=0'
+    - 's001-team0/pdb-legacy-2: expectedPods=4 of 4 pods in namespace, disruptionsAllowed=0'
+    ingress_backends: []
+    namespace_labels:
+    - 's001-team0: pod-security labels=none'
+    - 's001-team1: pod-security labels=none'
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: true
+    errors: []
+    warnings: []
+  - step: 3
+    ok: true
+    errors: []
+    warnings: []
+  - step: 4
+    ok: true
+    errors: []
+    warnings: []
+  - step: 5
+    ok: true
+    errors: []
+    warnings: []
+  - step: 6
+    ok: true
+    errors: []
+    warnings: []
+  - step: 7
+    ok: true
+    errors: []
+    warnings: []
+  - step: 8
+    ok: true
+    errors: []
+    warnings: []
+  sandbox:
+    apply:
+    - step: 1
+      ok: true
+      errors: []
+      warnings: []
+    - step: 2
+      ok: true
+      errors: []
+      warnings: []
+    - step: 3
+      ok: true
+      errors: []
+      warnings: []
+    - step: 4
+      ok: true
+      errors: []
+      warnings: []
+    - step: 5
+      ok: true
+      errors: []
+      warnings: []
+    - step: 6
+      ok: true
+      errors: []
+      warnings: []
+    - step: 7
+      ok: true
+      errors: []
+      warnings: []
+    - step: 8
+      ok: true
+      errors: []
+      warnings: []
+    deployments_not_ready: []
+    warning_events:
+    - 's001-team0/HorizontalPodAutoscaler/hpa-4: FailedGetResourceMetric failed to
+      get cpu utilization: unable to get metrics for resource cpu: unable to fetch
+      metrics from resource metrics API: the server could not find the requested resource
+      (get pods.metrics.k8s.io)'
+    - 's001-team0/HorizontalPodAutoscaler/hpa-4: FailedComputeMetricsReplicas invalid
+      metrics (1 invalid out of 1), first error is: failed to get cpu resource metric
+      value: failed to get cpu utilization: unable to get metrics for resource cpu:
+      unable to fetch metrics from resou'
+    pdb_coverage:
+    - 's001-team0/pdb-legacy-1: expectedPods=4 of 4 pods in namespace, disruptionsAllowed=0'
+    ingress_backends: []
+    namespace_labels:
+    - 's001-team0: pod-security labels=none'
+    - 's001-team1: pod-security labels=none'

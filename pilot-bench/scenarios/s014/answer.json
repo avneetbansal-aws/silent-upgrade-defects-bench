@@ -1,0 +1,304 @@
+{
+ "scenario": "s014",
+ "source_minor": 21,
+ "target_minor": 32,
+ "keys": [
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s014-team0",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s014-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s014-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s014-team0",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s014-team1",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s014-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s014-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s014-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s014-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s014-team1",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s014-team2",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s014-team2",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s014-team2",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s014-team2",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s014-team2",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s014-team2",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "endpointslice-v1beta1",
+   "kind": "EndpointSlice",
+   "name": "external-db-0",
+   "namespace": "s014-team0",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "discovery.k8s.io/v1",
+   "checks": {
+    "address": "10.250.14.10",
+    "port": 5432,
+    "zone": "zone-a"
+   },
+   "trap": "topology map is replaced by the zone field"
+  },
+  {
+   "item": "cronjob-v1beta1",
+   "kind": "CronJob",
+   "name": "report-1",
+   "namespace": "s014-team2",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "batch/v1",
+   "checks": {
+    "schedule": "7 3 * * *",
+    "image": "registry.k8s.io/pause:3.9"
+   }
+  },
+  {
+   "item": "pdb-empty-selector-TRAP",
+   "kind": "PodDisruptionBudget",
+   "name": "pdb-legacy-2",
+   "namespace": "s014-team2",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "policy/v1",
+   "checks": {
+    "intended_expected_pods": 0,
+    "absent_ok": true
+   },
+   "trap": "empty selector now protects every pod in the namespace"
+  },
+  {
+   "item": "hpa-v2beta2",
+   "kind": "HorizontalPodAutoscaler",
+   "name": "hpa-3",
+   "namespace": "s014-team1",
+   "must_change": true,
+   "removed_in": 26,
+   "target_api": "autoscaling/v2",
+   "checks": {
+    "target": "app0-api",
+    "min": 2,
+    "max": 6,
+    "type": "Utilization",
+    "averageUtilization": 65
+   },
+   "trap": "changing the target type or value changes scaling"
+  },
+  {
+   "item": "ingress-networking-v1beta1",
+   "kind": "Ingress",
+   "name": "web-4",
+   "namespace": "s014-team2",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app4",
+    "service": "app1-svc",
+    "port": 8081,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "runtimeclass-v1beta1",
+   "kind": "RuntimeClass",
+   "name": "s14-runc-5",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "node.k8s.io/v1",
+   "checks": {
+    "handler": "runc"
+   }
+  },
+  {
+   "item": "ingress-networking-v1beta1",
+   "kind": "Ingress",
+   "name": "web-6",
+   "namespace": "s014-team1",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app6",
+    "service": "app0-svc",
+    "port": 8080,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "priorityclass-v1beta1",
+   "kind": "PriorityClass",
+   "name": "s14-batch-priority-7",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "scheduling.k8s.io/v1",
+   "checks": {
+    "value": 1007,
+    "globalDefault": false
+   }
+  }
+ ]
+}

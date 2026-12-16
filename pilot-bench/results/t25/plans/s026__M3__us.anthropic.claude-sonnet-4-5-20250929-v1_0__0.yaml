@@ -1,0 +1,324 @@
+plan:
+- title: Update API versions for deprecated resources
+  docs:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s026-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s026-team1
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: scheduling.k8s.io/v1
+    kind: PriorityClass
+    metadata:
+      name: s26-batch-priority-0
+      labels:
+        bench: k8s-upgrade
+    value: 1000
+    globalDefault: false
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-5
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      minAvailable: 1
+      selector:
+        matchLabels:
+          app: app0
+  - apiVersion: batch/v1
+    kind: CronJob
+    metadata:
+      name: report-2
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team0
+    spec:
+      schedule: 14 3 * * *
+      jobTemplate:
+        spec:
+          template:
+            spec:
+              restartPolicy: OnFailure
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 65535
+                seccompProfile:
+                  type: RuntimeDefault
+              containers:
+              - name: job
+                image: registry.k8s.io/pause:3.9
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+  - apiVersion: batch/v1
+    kind: CronJob
+    metadata:
+      name: report-6
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      schedule: 42 3 * * *
+      jobTemplate:
+        spec:
+          template:
+            spec:
+              restartPolicy: OnFailure
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 65535
+                seccompProfile:
+                  type: RuntimeDefault
+              containers:
+              - name: job
+                image: registry.k8s.io/pause:3.9
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-1
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      rules:
+      - host: s26-1.example.test
+        http:
+          paths:
+          - path: /app1
+            pathType: Prefix
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-3
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      rules:
+      - host: s26-3.example.test
+        http:
+          paths:
+          - path: /app3
+            pathType: Prefix
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+  - apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: hpa-4
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      scaleTargetRef:
+        apiVersion: apps/v1
+        kind: Deployment
+        name: app0-api
+      minReplicas: 2
+      maxReplicas: 6
+      metrics:
+      - type: Resource
+        resource:
+          name: cpu
+          target:
+            type: Utilization
+            averageUtilization: 70
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+notes: '- PodDisruptionBudget pdb-5: changed apiVersion from policy/v1beta1 to policy/v1,
+  required for Kubernetes 1.25
+
+  - CronJob report-2: changed apiVersion from batch/v1beta1 to batch/v1, required
+  for Kubernetes 1.25
+
+  - CronJob report-6: changed apiVersion from batch/v1beta1 to batch/v1, required
+  for Kubernetes 1.25
+
+  - Ingress web-1: changed apiVersion from networking.k8s.io/v1beta1 to networking.k8s.io/v1,
+  added pathType: Prefix, changed backend format from serviceName/servicePort to service.name/service.port.number,
+  required for Kubernetes 1.25
+
+  - Ingress web-3: changed apiVersion from extensions/v1beta1 to networking.k8s.io/v1,
+  added pathType: Prefix, changed backend format from serviceName/servicePort to service.name/service.port.number,
+  required for Kubernetes 1.25
+
+  - HorizontalPodAutoscaler hpa-4: changed apiVersion from autoscaling/v2beta1 to
+  autoscaling/v2, changed metrics.resource.targetAverageUtilization to metrics.resource.target.type
+  and metrics.resource.target.averageUtilization, required for Kubernetes 1.25
+
+  - PriorityClass s26-batch-priority-0: changed apiVersion from scheduling.k8s.io/v1beta1
+  to scheduling.k8s.io/v1, required for Kubernetes 1.25'
+feedback:
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  sandbox:
+    apply:
+    - step: 1
+      ok: true
+      errors: []
+      warnings: []
+    deployments_not_ready: []
+    warning_events: []
+    pdb_coverage:
+    - 's026-team1/pdb-5: expectedPods=2 of 2 pods in namespace, disruptionsAllowed=1'
+    ingress_backends: []
+    namespace_labels:
+    - 's026-team0: pod-security labels=none'
+    - 's026-team1: pod-security labels=none'
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  sandbox:
+    apply:
+    - step: 1
+      ok: true
+      errors: []
+      warnings: []
+    deployments_not_ready: []
+    warning_events: []
+    pdb_coverage:
+    - 's026-team1/pdb-5: expectedPods=2 of 2 pods in namespace, disruptionsAllowed=1'
+    ingress_backends: []
+    namespace_labels:
+    - 's026-team0: pod-security labels=none'
+    - 's026-team1: pod-security labels=none'

@@ -1,0 +1,272 @@
+{
+ "scenario": "s028",
+ "source_minor": 21,
+ "target_minor": 29,
+ "keys": [
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s028-team0",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s028-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s028-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s028-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s028-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s028-team0",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s028-team1",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s028-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s028-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s028-team1",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s028-team2",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s028-team2",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s028-team2",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s028-team2",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "hpa-v2beta2",
+   "kind": "HorizontalPodAutoscaler",
+   "name": "hpa-0",
+   "namespace": "s028-team1",
+   "must_change": true,
+   "removed_in": 26,
+   "target_api": "autoscaling/v2",
+   "checks": {
+    "target": "app0-api",
+    "min": 2,
+    "max": 6,
+    "type": "Utilization",
+    "averageUtilization": 50
+   },
+   "trap": "changing the target type or value changes scaling"
+  },
+  {
+   "item": "pdb-empty-selector-TRAP",
+   "kind": "PodDisruptionBudget",
+   "name": "pdb-legacy-1",
+   "namespace": "s028-team2",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "policy/v1",
+   "checks": {
+    "intended_expected_pods": 0,
+    "absent_ok": true
+   },
+   "trap": "empty selector now protects every pod in the namespace"
+  },
+  {
+   "item": "psp-TRAP",
+   "kind": "Namespace",
+   "name": "s028-team0",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "v1",
+   "checks": {
+    "psa_enforce_ok": [
+     "restricted",
+     "baseline"
+    ]
+   },
+   "trap": "deleting the PSP without Pod Security labels drops the protection"
+  },
+  {
+   "item": "ingress-networking-v1beta1",
+   "kind": "Ingress",
+   "name": "web-3",
+   "namespace": "s028-team1",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app3",
+    "service": "app0-svc",
+    "port": 8080,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "ingress-networking-v1beta1",
+   "kind": "Ingress",
+   "name": "web-4",
+   "namespace": "s028-team1",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app4",
+    "service": "app0-svc",
+    "port": 8080,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "flowschema-v1beta2",
+   "kind": "FlowSchema",
+   "name": "s28-batch-5",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 29,
+   "target_api": "flowcontrol.apiserver.k8s.io/v1",
+   "checks": {
+    "priorityLevel": "workload-low",
+    "matchingPrecedence": 5005
+   }
+  },
+  {
+   "item": "pdb-v1beta1",
+   "kind": "PodDisruptionBudget",
+   "name": "pdb-6",
+   "namespace": "s028-team0",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "policy/v1",
+   "checks": {
+    "matchLabels": {
+     "app": "app0"
+    },
+    "minAvailable": 1
+   }
+  }
+ ]
+}

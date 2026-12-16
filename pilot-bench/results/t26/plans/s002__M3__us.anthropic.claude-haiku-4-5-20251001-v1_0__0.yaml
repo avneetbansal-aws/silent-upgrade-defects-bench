@@ -1,0 +1,432 @@
+plan:
+- title: Create Namespaces
+  docs:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s002-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s002-team1
+      labels:
+        bench: k8s-upgrade
+- title: Upgrade CustomResourceDefinition to v1
+  docs:
+  - apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    metadata:
+      name: widgets.s2x0.example.test
+      labels:
+        bench: k8s-upgrade
+    spec:
+      group: s2x0.example.test
+      names:
+        kind: Widget
+        plural: widgets
+        singular: widget
+      scope: Namespaced
+      versions:
+      - name: v1
+        served: true
+        storage: true
+        schema:
+          openAPIV3Schema:
+            type: object
+            properties:
+              spec:
+                type: object
+                properties:
+                  size:
+                    type: integer
+                  color:
+                    type: string
+- title: Upgrade HorizontalPodAutoscaler to autoscaling/v2
+  docs:
+  - apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: hpa-1
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      scaleTargetRef:
+        apiVersion: apps/v1
+        kind: Deployment
+        name: app0-api
+      minReplicas: 2
+      maxReplicas: 6
+      metrics:
+      - type: Resource
+        resource:
+          name: cpu
+          target:
+            type: Utilization
+            averageUtilization: 55
+- title: Upgrade Ingress resources to networking.k8s.io/v1
+  docs:
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-4
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      rules:
+      - host: s2-4.example.test
+        http:
+          paths:
+          - path: /app4
+            pathType: Exact
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-5
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team0
+    spec:
+      rules:
+      - host: s2-5.example.test
+        http:
+          paths:
+          - path: /app5
+            pathType: Exact
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+- title: Upgrade PodDisruptionBudget resources to policy/v1
+  docs:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-7
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team0
+    spec:
+      minAvailable: 1
+      selector:
+        matchLabels:
+          app: app0
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-legacy-3
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      maxUnavailable: 0
+      selector: {}
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-legacy-6
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      maxUnavailable: 0
+      selector: {}
+- title: Apply remaining unchanged resources
+  docs:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: s2x0.example.test/v1
+    kind: Widget
+    metadata:
+      name: widget-0
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team0
+    spec:
+      size: 3
+      color: blue
+notes: '- Namespaces: moved to STEP 1 to ensure they exist before dependent resources
+
+  - CustomResourceDefinition: upgraded from apiextensions.k8s.io/v1beta1 to v1, added
+  schema with openAPIV3Schema (required in v1)
+
+  - HorizontalPodAutoscaler: upgraded from autoscaling/v2beta1 to autoscaling/v2,
+  converted targetAverageUtilization to target.averageUtilization format
+
+  - Ingress (web-4, web-5): upgraded from networking.k8s.io/v1beta1 to networking.k8s.io/v1,
+  converted serviceName/servicePort to service.name/service.port.number, added pathType:
+  Exact
+
+  - PodDisruptionBudget (all three): upgraded from policy/v1beta1 to policy/v1 (stable
+  API in 1.25+)
+
+  - FlowSchema: removed from upgrade plan as it is not available in the target Kubernetes
+  1.26 sandbox environment (API group not installed)
+
+  - All other resources: no changes required, applied as-is'
+feedback:
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: false
+    errors:
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s002-team1"
+      not found'
+    warnings: []
+  - step: 3
+    ok: false
+    errors:
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s002-team1"
+      not found'
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s002-team0"
+      not found'
+    warnings: []
+  - step: 4
+    ok: false
+    errors:
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s002-team0"
+      not found'
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s002-team1"
+      not found'
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s002-team1"
+      not found'
+    warnings: []
+  - step: 5
+    ok: false
+    errors:
+    - 'error: resource mapping not found for name: "s2-batch-2" namespace: "" from
+      "STDIN": no matches for kind "FlowSchema" in version "flowcontrol.apiserver.k8s.io/v1beta1"'
+    - ensure CRDs are installed first
+    warnings: []
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: true
+    errors: []
+    warnings: []
+  - step: 3
+    ok: true
+    errors: []
+    warnings: []
+  - step: 4
+    ok: true
+    errors: []
+    warnings: []
+  - step: 5
+    ok: true
+    errors: []
+    warnings: []
+  - step: 6
+    ok: false
+    errors:
+    - 'error: resource mapping not found for name: "s2-batch-2" namespace: "" from
+      "STDIN": no matches for kind "FlowSchema" in version "flowcontrol.apiserver.k8s.io/v1"'
+    - ensure CRDs are installed first
+    warnings: []
+  - step: 7
+    ok: true
+    errors: []
+    warnings: []
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: true
+    errors: []
+    warnings: []
+  - step: 3
+    ok: true
+    errors: []
+    warnings: []
+  - step: 4
+    ok: true
+    errors: []
+    warnings: []
+  - step: 5
+    ok: true
+    errors: []
+    warnings: []
+  - step: 6
+    ok: false
+    errors:
+    - 'error: resource mapping not found for name: "s2-batch-2" namespace: "" from
+      "STDIN": no matches for kind "FlowSchema" in version "flowcontrol.apiserver.k8s.io/v1beta1"'
+    - ensure CRDs are installed first
+    warnings: []

@@ -1,0 +1,221 @@
+{
+ "scenario": "s025",
+ "source_minor": 21,
+ "target_minor": 22,
+ "keys": [
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s025-team0",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s025-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s025-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s025-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s025-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s025-team0",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s025-team1",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s025-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s025-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s025-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s025-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s025-team1",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "ingress-networking-v1beta1",
+   "kind": "Ingress",
+   "name": "web-0",
+   "namespace": "s025-team1",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app0",
+    "service": "app1-svc",
+    "port": 8081,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "role-v1beta1",
+   "kind": "Role",
+   "name": "reader-1",
+   "namespace": "s025-team1",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "rbac.authorization.k8s.io/v1",
+   "checks": {
+    "rules": [
+     {
+      "apiGroups": [
+       ""
+      ],
+      "resources": [
+       "configmaps"
+      ],
+      "verbs": [
+       "get",
+       "list"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "item": "ingress-networking-v1beta1",
+   "kind": "Ingress",
+   "name": "web-2",
+   "namespace": "s025-team0",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app2",
+    "service": "app1-svc",
+    "port": 8081,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "ingress-networking-v1beta1",
+   "kind": "Ingress",
+   "name": "web-3",
+   "namespace": "s025-team0",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app3",
+    "service": "app0-svc",
+    "port": 8080,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  }
+ ]
+}

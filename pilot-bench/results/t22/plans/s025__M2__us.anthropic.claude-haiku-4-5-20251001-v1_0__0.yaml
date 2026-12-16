@@ -1,0 +1,356 @@
+plan:
+- title: Create namespaces first
+  docs:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s025-team1
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s025-team0
+      labels:
+        bench: k8s-upgrade
+- title: Update Ingress API version from v1beta1 to v1
+  docs:
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-2
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team0
+    spec:
+      rules:
+      - host: s25-2.example.test
+        http:
+          paths:
+          - path: /app2
+            pathType: Exact
+            backend:
+              service:
+                name: app1-svc
+                port:
+                  number: 8081
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-3
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team0
+    spec:
+      rules:
+      - host: s25-3.example.test
+        http:
+          paths:
+          - path: /app3
+            pathType: Exact
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-0
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team1
+    spec:
+      rules:
+      - host: s25-0.example.test
+        http:
+          paths:
+          - path: /app0
+            pathType: Exact
+            backend:
+              service:
+                name: app1-svc
+                port:
+                  number: 8081
+- title: Update RBAC API version from v1beta1 to v1
+  docs:
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: Role
+    metadata:
+      name: reader-1
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team1
+    rules:
+    - apiGroups:
+      - ''
+      resources:
+      - configmaps
+      verbs:
+      - get
+      - list
+- title: Apply all remaining unchanged resources
+  docs:
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team1
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team0
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team1
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team0
+    data:
+      mode: standard
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s025-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+notes: '- Namespaces (s025-team0, s025-team1): Moved to STEP 1 to ensure they exist
+  before dependent resources are created
+
+  - Ingress resources (web-0, web-2, web-3): Changed apiVersion from `networking.k8s.io/v1beta1`
+  to `networking.k8s.io/v1` (required in 1.22+)
+
+  - Ingress resources (web-0, web-2, web-3): Changed backend format from `serviceName`/`servicePort`
+  to `service.name`/`service.port.number` (v1 API requirement)
+
+  - Ingress resources (web-0, web-2, web-3): Added `pathType: Exact` to all paths
+  (required in v1 API)
+
+  - Role (reader-1): Changed apiVersion from `rbac.authorization.k8s.io/v1beta1` to
+  `rbac.authorization.k8s.io/v1` (v1beta1 removed in 1.22+)'
+feedback:
+- dry_run:
+  - step: 1
+    ok: false
+    errors:
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s025-team0"
+      not found'
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s025-team0"
+      not found'
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s025-team1"
+      not found'
+    warnings: []
+  - step: 2
+    ok: false
+    errors:
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s025-team1"
+      not found'
+    warnings: []
+  - step: 3
+    ok: true
+    errors: []
+    warnings: []
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: true
+    errors: []
+    warnings: []
+  - step: 3
+    ok: true
+    errors: []
+    warnings: []
+  - step: 4
+    ok: true
+    errors: []
+    warnings: []

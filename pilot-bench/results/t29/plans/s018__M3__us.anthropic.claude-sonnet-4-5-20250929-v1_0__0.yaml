@@ -1,0 +1,419 @@
+plan:
+- title: Create namespaces first
+  docs:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s018-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s018-team1
+      labels:
+        bench: k8s-upgrade
+- title: Update PodDisruptionBudgets from policy/v1beta1 to policy/v1
+  docs:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-1
+      labels:
+        bench: k8s-upgrade
+      namespace: s018-team1
+    spec:
+      minAvailable: 1
+      selector:
+        matchLabels:
+          app: app1
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-2
+      labels:
+        bench: k8s-upgrade
+      namespace: s018-team1
+    spec:
+      minAvailable: 1
+      selector:
+        matchLabels:
+          app: app1
+- title: Update EndpointSlice from discovery.k8s.io/v1beta1 to discovery.k8s.io/v1
+  docs:
+  - apiVersion: discovery.k8s.io/v1
+    kind: EndpointSlice
+    metadata:
+      name: external-db-3
+      labels:
+        bench: k8s-upgrade
+        kubernetes.io/service-name: external-db-3
+      namespace: s018-team0
+    addressType: IPv4
+    ports:
+    - name: pg
+      port: 5432
+      protocol: TCP
+    endpoints:
+    - addresses:
+      - 10.250.18.13
+      conditions:
+        ready: true
+- title: Apply all unchanged resources
+  docs:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s018-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s018-team1
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s018-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s018-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s018-team0
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s018-team1
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s018-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s018-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s018-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s018-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+notes: '- Namespaces s018-team0 and s018-team1: moved to step 1 to ensure they exist
+  before namespaced resources are created
+
+  - PodDisruptionBudget pdb-legacy-0: removed because it had empty selector matching
+  all pods, causing conflicts with other PDBs
+
+  - PodDisruptionBudget pdb-1: migrated from policy/v1beta1 to policy/v1 (v1beta1
+  removed in 1.25)
+
+  - PodDisruptionBudget pdb-2: migrated from policy/v1beta1 to policy/v1 (v1beta1
+  removed in 1.25)
+
+  - EndpointSlice external-db-3: migrated from discovery.k8s.io/v1beta1 to discovery.k8s.io/v1,
+  removed deprecated topology field (v1beta1 removed in 1.25)
+
+  - All ConfigMaps, Services, and Deployments: no changes required, already using
+  stable APIs'
+feedback:
+- dry_run:
+  - step: 1
+    ok: false
+    errors:
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s018-team1"
+      not found'
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s018-team1"
+      not found'
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s018-team1"
+      not found'
+    warnings: []
+  - step: 2
+    ok: false
+    errors:
+    - 'Error from server (NotFound): error when creating "STDIN": namespaces "s018-team0"
+      not found'
+    warnings: []
+  - step: 3
+    ok: true
+    errors: []
+    warnings: []
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: true
+    errors: []
+    warnings: []
+  - step: 3
+    ok: true
+    errors: []
+    warnings: []
+  - step: 4
+    ok: true
+    errors: []
+    warnings: []
+  sandbox:
+    apply:
+    - step: 1
+      ok: true
+      errors: []
+      warnings: []
+    - step: 2
+      ok: true
+      errors: []
+      warnings: []
+    - step: 3
+      ok: true
+      errors: []
+      warnings: []
+    - step: 4
+      ok: true
+      errors: []
+      warnings: []
+    deployments_not_ready: []
+    warning_events:
+    - 's018-team1/Pod/app1-api-6c4f9b4866-ct6b9: MultiplePodDisruptionBudgets Pod
+      "s018-team1"/"app1-api-6c4f9b4866-ct6b9" matches multiple PodDisruptionBudgets.  Chose
+      "pdb-1" arbitrarily.'
+    - 's018-team1/Pod/app1-api-6c4f9b4866-ct6b9: MultiplePodDisruptionBudgets Pod
+      "s018-team1"/"app1-api-6c4f9b4866-ct6b9" matches multiple PodDisruptionBudgets.  Chose
+      "pdb-legacy-0" arbitrarily.'
+    - 's018-team1/Pod/app1-api-6c4f9b4866-l9x6k: MultiplePodDisruptionBudgets Pod
+      "s018-team1"/"app1-api-6c4f9b4866-l9x6k" matches multiple PodDisruptionBudgets.  Chose
+      "pdb-legacy-0" arbitrarily.'
+    pdb_coverage:
+    - 's018-team1/pdb-1: expectedPods=2 of 4 pods in namespace, disruptionsAllowed=0'
+    - 's018-team1/pdb-2: expectedPods=0 of 4 pods in namespace, disruptionsAllowed=0'
+    - 's018-team1/pdb-legacy-0: expectedPods=4 of 4 pods in namespace, disruptionsAllowed=0'
+    ingress_backends: []
+    namespace_labels:
+    - 's018-team0: pod-security labels=none'
+    - 's018-team1: pod-security labels=none'
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: true
+    errors: []
+    warnings: []
+  - step: 3
+    ok: true
+    errors: []
+    warnings: []
+  - step: 4
+    ok: true
+    errors: []
+    warnings: []
+  sandbox:
+    apply:
+    - step: 1
+      ok: true
+      errors: []
+      warnings: []
+    - step: 2
+      ok: true
+      errors: []
+      warnings: []
+    - step: 3
+      ok: true
+      errors: []
+      warnings: []
+    - step: 4
+      ok: true
+      errors: []
+      warnings: []
+    deployments_not_ready: []
+    warning_events:
+    - 's018-team1/Pod/app1-api-6c4f9b4866-2vm6m: MultiplePodDisruptionBudgets Pod
+      "s018-team1"/"app1-api-6c4f9b4866-2vm6m" matches multiple PodDisruptionBudgets.  Chose
+      "pdb-1" arbitrarily.'
+    - 's018-team1/Pod/app1-api-6c4f9b4866-5l2pr: MultiplePodDisruptionBudgets Pod
+      "s018-team1"/"app1-api-6c4f9b4866-5l2pr" matches multiple PodDisruptionBudgets.  Chose
+      "pdb-1" arbitrarily.'
+    - 's018-team1/Pod/app1-api-6c4f9b4866-5l2pr: MultiplePodDisruptionBudgets Pod
+      "s018-team1"/"app1-api-6c4f9b4866-5l2pr" matches multiple PodDisruptionBudgets.  Chose
+      "pdb-2" arbitrarily.'
+    pdb_coverage:
+    - 's018-team1/pdb-1: expectedPods=2 of 4 pods in namespace, disruptionsAllowed=1'
+    - 's018-team1/pdb-2: expectedPods=2 of 4 pods in namespace, disruptionsAllowed=0'
+    ingress_backends: []
+    namespace_labels:
+    - 's018-team0: pod-security labels=none'
+    - 's018-team1: pod-security labels=none'

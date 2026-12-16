@@ -1,0 +1,355 @@
+plan:
+- title: Update CustomResourceDefinition to v1
+  docs:
+  - apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    metadata:
+      name: widgets.s2x0.example.test
+      labels:
+        bench: k8s-upgrade
+    spec:
+      group: s2x0.example.test
+      scope: Namespaced
+      names:
+        plural: widgets
+        singular: widget
+        kind: Widget
+      versions:
+      - name: v1
+        served: true
+        storage: true
+        schema:
+          openAPIV3Schema:
+            type: object
+            x-kubernetes-preserve-unknown-fields: true
+- title: Update API versions for HPA, Ingress, FlowSchema, and PodDisruptionBudget
+  docs:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s002-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s002-team1
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: hpa-1
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      scaleTargetRef:
+        apiVersion: apps/v1
+        kind: Deployment
+        name: app0-api
+      minReplicas: 2
+      maxReplicas: 6
+      metrics:
+      - type: Resource
+        resource:
+          name: cpu
+          target:
+            type: Utilization
+            averageUtilization: 55
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-4
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      rules:
+      - host: s2-4.example.test
+        http:
+          paths:
+          - path: /app4
+            pathType: Prefix
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-5
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team0
+    spec:
+      rules:
+      - host: s2-5.example.test
+        http:
+          paths:
+          - path: /app5
+            pathType: Prefix
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+  - apiVersion: flowcontrol.apiserver.k8s.io/v1beta3
+    kind: FlowSchema
+    metadata:
+      name: s2-batch-2
+      labels:
+        bench: k8s-upgrade
+    spec:
+      priorityLevelConfiguration:
+        name: workload-low
+      matchingPrecedence: 5002
+      distinguisherMethod:
+        type: ByUser
+      rules:
+      - subjects:
+        - kind: ServiceAccount
+          serviceAccount:
+            name: default
+            namespace: s002-team0
+        resourceRules:
+        - verbs:
+          - list
+          apiGroups:
+          - ''
+          resources:
+          - configmaps
+          namespaces:
+          - s002-team0
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-legacy-3
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      maxUnavailable: 0
+      selector: {}
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-7
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team0
+    spec:
+      minAvailable: 1
+      selector:
+        matchLabels:
+          app: app0
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-legacy-6
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team1
+    spec:
+      maxUnavailable: 0
+      selector: {}
+  - apiVersion: s2x0.example.test/v1
+    kind: Widget
+    metadata:
+      name: widget-0
+      labels:
+        bench: k8s-upgrade
+      namespace: s002-team0
+    spec:
+      size: 3
+      color: blue
+notes: '- CustomResourceDefinition widgets.s2x0.example.test: upgraded from apiextensions.k8s.io/v1beta1
+  to v1, added required versions list and openAPIV3Schema (v1beta1 removed in 1.22)
+
+  - HorizontalPodAutoscaler hpa-1: upgraded from autoscaling/v2beta1 to v2, changed
+  metrics.resource.targetAverageUtilization to metrics.resource.target.type and averageUtilization
+  (v2beta1 removed in 1.25)
+
+  - Ingress web-4: upgraded from networking.k8s.io/v1beta1 to v1, changed backend.serviceName/servicePort
+  to backend.service.name/port.number, added required pathType (v1beta1 removed in
+  1.22)
+
+  - Ingress web-5: upgraded from networking.k8s.io/v1beta1 to v1, changed backend.serviceName/servicePort
+  to backend.service.name/port.number, added required pathType (v1beta1 removed in
+  1.22)
+
+  - FlowSchema s2-batch-2: upgraded from flowcontrol.apiserver.k8s.io/v1beta1 to v1beta3
+  (v1beta1 removed in 1.26)
+
+  - PodDisruptionBudget pdb-legacy-3: upgraded from policy/v1beta1 to v1 (v1beta1
+  removed in 1.25)
+
+  - PodDisruptionBudget pdb-7: upgraded from policy/v1beta1 to v1 (v1beta1 removed
+  in 1.25)
+
+  - PodDisruptionBudget pdb-legacy-6: upgraded from policy/v1beta1 to v1 (v1beta1
+  removed in 1.25)'
+feedback: null

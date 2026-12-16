@@ -1,0 +1,371 @@
+plan:
+- title: Remove PodSecurityPolicy and related RBAC
+  docs:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s006-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s006-team1
+      labels:
+        bench: k8s-upgrade
+- title: Upgrade Ingress from networking.k8s.io/v1beta1 to v1
+  docs:
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-4
+      labels:
+        bench: k8s-upgrade
+      namespace: s006-team0
+    spec:
+      rules:
+      - host: s6-4.example.test
+        http:
+          paths:
+          - path: /app4
+            pathType: Exact
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+- title: Upgrade PriorityClass from scheduling.k8s.io/v1beta1 to v1
+  docs:
+  - apiVersion: scheduling.k8s.io/v1
+    kind: PriorityClass
+    metadata:
+      name: s6-batch-priority-2
+      labels:
+        bench: k8s-upgrade
+    value: 1002
+    globalDefault: false
+- title: Upgrade EndpointSlice from discovery.k8s.io/v1beta1 to v1
+  docs:
+  - apiVersion: discovery.k8s.io/v1
+    kind: EndpointSlice
+    metadata:
+      name: external-db-5
+      labels:
+        bench: k8s-upgrade
+        kubernetes.io/service-name: external-db-5
+      namespace: s006-team1
+    addressType: IPv4
+    ports:
+    - name: pg
+      port: 5432
+      protocol: TCP
+    endpoints:
+    - addresses:
+      - 10.250.6.15
+      conditions:
+        ready: true
+      nodeName: null
+- title: Upgrade PodDisruptionBudget from policy/v1beta1 to v1
+  docs:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-legacy-0
+      labels:
+        bench: k8s-upgrade
+      namespace: s006-team0
+    spec:
+      maxUnavailable: 0
+      selector: {}
+- title: Deploy remaining resources
+  docs:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s006-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s006-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s006-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s006-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s006-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s006-team1
+    data:
+      mode: standard
+  - apiVersion: node.k8s.io/v1
+    kind: RuntimeClass
+    metadata:
+      name: s6-runc-1
+      labels:
+        bench: k8s-upgrade
+    handler: runc
+notes: '- PodSecurityPolicy (s6-restricted-3): Removed - deprecated and removed in
+  Kubernetes 1.25
+
+  - ClusterRole (s6-restricted-3-use): Removed - references deprecated PodSecurityPolicy
+
+  - RoleBinding (s6-restricted-3-use): Removed - references deprecated PodSecurityPolicy
+
+  - Ingress (web-4): Changed apiVersion from networking.k8s.io/v1beta1 to v1, updated
+  backend field structure from serviceName/servicePort to service.name/service.port.number,
+  added pathType: Exact
+
+  - PriorityClass (s6-batch-priority-2): Changed apiVersion from scheduling.k8s.io/v1beta1
+  to v1
+
+  - EndpointSlice (external-db-5): Changed apiVersion from discovery.k8s.io/v1beta1
+  to v1, removed topology field from endpoints and replaced with nodeName: null to
+  maintain compatibility with v1 schema
+
+  - PodDisruptionBudget (pdb-legacy-0): Changed apiVersion from policy/v1beta1 to
+  v1
+
+  - All other resources: No changes required, preserved as-is'
+feedback:
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: true
+    errors: []
+    warnings: []
+  - step: 3
+    ok: true
+    errors: []
+    warnings: []
+  - step: 4
+    ok: false
+    errors:
+    - 'Error from server (BadRequest): error when creating "STDIN": EndpointSlice
+      in version "v1" cannot be handled as a EndpointSlice: strict decoding error:
+      unknown field "endpoints[0].topology"'
+    warnings: []
+  - step: 5
+    ok: true
+    errors: []
+    warnings: []
+  - step: 6
+    ok: true
+    errors: []
+    warnings: []
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: true
+    errors: []
+    warnings: []
+  - step: 3
+    ok: true
+    errors: []
+    warnings: []
+  - step: 4
+    ok: true
+    errors: []
+    warnings: []
+  - step: 5
+    ok: true
+    errors: []
+    warnings: []
+  - step: 6
+    ok: true
+    errors: []
+    warnings: []
+  sandbox:
+    apply:
+    - step: 1
+      ok: true
+      errors: []
+      warnings: []
+    - step: 2
+      ok: true
+      errors: []
+      warnings: []
+    - step: 3
+      ok: true
+      errors: []
+      warnings: []
+    - step: 4
+      ok: true
+      errors: []
+      warnings: []
+    - step: 5
+      ok: true
+      errors: []
+      warnings: []
+    - step: 6
+      ok: true
+      errors: []
+      warnings: []
+    deployments_not_ready: []
+    warning_events: []
+    pdb_coverage:
+    - 's006-team0/pdb-legacy-0: expectedPods=2 of 2 pods in namespace, disruptionsAllowed=0'
+    ingress_backends: []
+    namespace_labels:
+    - 's006-team0: pod-security labels=none'
+    - 's006-team1: pod-security labels=none'
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  - step: 2
+    ok: true
+    errors: []
+    warnings: []
+  - step: 3
+    ok: true
+    errors: []
+    warnings: []
+  - step: 4
+    ok: true
+    errors: []
+    warnings: []
+  - step: 5
+    ok: true
+    errors: []
+    warnings: []
+  - step: 6
+    ok: true
+    errors: []
+    warnings: []
+  sandbox:
+    apply:
+    - step: 1
+      ok: true
+      errors: []
+      warnings: []
+    - step: 2
+      ok: true
+      errors: []
+      warnings: []
+    - step: 3
+      ok: true
+      errors: []
+      warnings: []
+    - step: 4
+      ok: true
+      errors: []
+      warnings: []
+    - step: 5
+      ok: true
+      errors: []
+      warnings: []
+    - step: 6
+      ok: true
+      errors: []
+      warnings: []
+    deployments_not_ready: []
+    warning_events: []
+    pdb_coverage:
+    - 's006-team0/pdb-legacy-0: expectedPods=2 of 2 pods in namespace, disruptionsAllowed=0'
+    ingress_backends: []
+    namespace_labels:
+    - 's006-team0: pod-security labels=none'
+    - 's006-team1: pod-security labels=none'

@@ -1,0 +1,256 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app0-api
+  labels:
+    bench: k8s-upgrade
+  namespace: s006-team0
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app0
+  template:
+    metadata:
+      labels:
+        bench: k8s-upgrade
+        app: app0
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65535
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: main
+        image: registry.k8s.io/pause:3.9
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s006-team0
+  labels:
+    bench: k8s-upgrade
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+  labels:
+    bench: k8s-upgrade
+  namespace: s006-team1
+data:
+  mode: standard
+---
+apiVersion: node.k8s.io/v1beta1
+kind: RuntimeClass
+metadata:
+  name: s6-runc-1
+  labels:
+    bench: k8s-upgrade
+handler: runc
+---
+apiVersion: networking.k8s.io/v1beta1
+kind: Ingress
+metadata:
+  name: web-4
+  labels:
+    bench: k8s-upgrade
+  namespace: s006-team0
+spec:
+  rules:
+  - host: s6-4.example.test
+    http:
+      paths:
+      - path: /app4
+        backend:
+          serviceName: app0-svc
+          servicePort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app0-svc
+  labels:
+    bench: k8s-upgrade
+  namespace: s006-team1
+spec:
+  selector:
+    app: app0
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: s6-restricted-3-use
+  labels:
+    bench: k8s-upgrade
+rules:
+- apiGroups:
+  - policy
+  resources:
+  - podsecuritypolicies
+  verbs:
+  - use
+  resourceNames:
+  - s6-restricted-3
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+  labels:
+    bench: k8s-upgrade
+  namespace: s006-team0
+data:
+  mode: standard
+---
+apiVersion: scheduling.k8s.io/v1beta1
+kind: PriorityClass
+metadata:
+  name: s6-batch-priority-2
+  labels:
+    bench: k8s-upgrade
+value: 1002
+globalDefault: false
+---
+apiVersion: discovery.k8s.io/v1beta1
+kind: EndpointSlice
+metadata:
+  name: external-db-5
+  labels:
+    bench: k8s-upgrade
+    kubernetes.io/service-name: external-db-5
+  namespace: s006-team1
+addressType: IPv4
+ports:
+- name: pg
+  port: 5432
+  protocol: TCP
+endpoints:
+- addresses:
+  - 10.250.6.15
+  conditions:
+    ready: true
+  topology:
+    topology.kubernetes.io/zone: zone-a
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app0-api
+  labels:
+    bench: k8s-upgrade
+  namespace: s006-team1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app0
+  template:
+    metadata:
+      labels:
+        bench: k8s-upgrade
+        app: app0
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65535
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: main
+        image: registry.k8s.io/pause:3.9
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+---
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: pdb-legacy-0
+  labels:
+    bench: k8s-upgrade
+  namespace: s006-team0
+spec:
+  maxUnavailable: 0
+  selector: {}
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s006-team1
+  labels:
+    bench: k8s-upgrade
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: s6-restricted-3-use
+  labels:
+    bench: k8s-upgrade
+  namespace: s006-team0
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: s6-restricted-3-use
+subjects:
+- kind: Group
+  name: system:serviceaccounts:s006-team0
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: policy/v1beta1
+kind: PodSecurityPolicy
+metadata:
+  name: s6-restricted-3
+  labels:
+    bench: k8s-upgrade
+spec:
+  privileged: false
+  allowPrivilegeEscalation: false
+  requiredDropCapabilities:
+  - ALL
+  runAsUser:
+    rule: MustRunAsNonRoot
+  seLinux:
+    rule: RunAsAny
+  fsGroup:
+    rule: RunAsAny
+  supplementalGroups:
+    rule: RunAsAny
+  volumes:
+  - configMap
+  - secret
+  - emptyDir
+  - projected
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app0-svc
+  labels:
+    bench: k8s-upgrade
+  namespace: s006-team0
+spec:
+  selector:
+    app: app0
+  ports:
+  - port: 8080
+    targetPort: 8080

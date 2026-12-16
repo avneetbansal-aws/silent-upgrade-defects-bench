@@ -1,0 +1,296 @@
+plan:
+- title: Upgrade PodDisruptionBudget to policy/v1
+  docs:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-5
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      minAvailable: 1
+      selector:
+        matchLabels:
+          app: app0
+- title: Upgrade CronJobs to batch/v1
+  docs:
+  - apiVersion: batch/v1
+    kind: CronJob
+    metadata:
+      name: report-2
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team0
+    spec:
+      schedule: 14 3 * * *
+      jobTemplate:
+        spec:
+          template:
+            spec:
+              restartPolicy: OnFailure
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 65535
+                seccompProfile:
+                  type: RuntimeDefault
+              containers:
+              - name: job
+                image: registry.k8s.io/pause:3.9
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+  - apiVersion: batch/v1
+    kind: CronJob
+    metadata:
+      name: report-6
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      schedule: 42 3 * * *
+      jobTemplate:
+        spec:
+          template:
+            spec:
+              restartPolicy: OnFailure
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 65535
+                seccompProfile:
+                  type: RuntimeDefault
+              containers:
+              - name: job
+                image: registry.k8s.io/pause:3.9
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+- title: Upgrade Ingresses to networking.k8s.io/v1
+  docs:
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-3
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      rules:
+      - host: s26-3.example.test
+        http:
+          paths:
+          - path: /app3
+            pathType: Exact
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-1
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      rules:
+      - host: s26-1.example.test
+        http:
+          paths:
+          - path: /app1
+            pathType: Exact
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+- title: Upgrade PriorityClass to scheduling.k8s.io/v1
+  docs:
+  - apiVersion: scheduling.k8s.io/v1
+    kind: PriorityClass
+    metadata:
+      name: s26-batch-priority-0
+      labels:
+        bench: k8s-upgrade
+    value: 1000
+    globalDefault: false
+- title: Upgrade HorizontalPodAutoscaler to autoscaling/v2
+  docs:
+  - apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    metadata:
+      name: hpa-4
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      scaleTargetRef:
+        apiVersion: apps/v1
+        kind: Deployment
+        name: app0-api
+      minReplicas: 2
+      maxReplicas: 6
+      metrics:
+      - type: Resource
+        resource:
+          name: cpu
+          target:
+            type: Utilization
+            averageUtilization: 70
+- title: Apply unchanged resources
+  docs:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s026-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s026-team1
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s026-team1
+    data:
+      mode: standard
+notes: '- PodDisruptionBudget pdb-5: Changed apiVersion from policy/v1beta1 to policy/v1
+  (v1beta1 removed in 1.25)
+
+  - CronJob report-2: Changed apiVersion from batch/v1beta1 to batch/v1 (v1beta1 removed
+  in 1.25)
+
+  - CronJob report-6: Changed apiVersion from batch/v1beta1 to batch/v1 (v1beta1 removed
+  in 1.25)
+
+  - Ingress web-3: Changed apiVersion from extensions/v1beta1 to networking.k8s.io/v1,
+  converted backend format to service object, added pathType: Exact (extensions/v1beta1
+  removed in 1.22)
+
+  - Ingress web-1: Changed apiVersion from networking.k8s.io/v1beta1 to networking.k8s.io/v1,
+  converted backend format to service object, added pathType: Exact (v1beta1 removed
+  in 1.25)
+
+  - PriorityClass s26-batch-priority-0: Changed apiVersion from scheduling.k8s.io/v1beta1
+  to scheduling.k8s.io/v1 (v1beta1 removed in 1.25)
+
+  - HorizontalPodAutoscaler hpa-4: Changed apiVersion from autoscaling/v2beta1 to
+  autoscaling/v2, converted metrics.resource.targetAverageUtilization to target.averageUtilization
+  format (v2beta1 removed in 1.25)'
+feedback: null

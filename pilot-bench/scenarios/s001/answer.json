@@ -1,0 +1,216 @@
+{
+ "scenario": "s001",
+ "source_minor": 21,
+ "target_minor": 25,
+ "keys": [
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s001-team0",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s001-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s001-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s001-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s001-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s001-team0",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s001-team1",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s001-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s001-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s001-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s001-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s001-team1",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "ingress-extensions-v1beta1",
+   "kind": "Ingress",
+   "name": "web-0",
+   "namespace": "s001-team0",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app0",
+    "service": "app1-svc",
+    "port": 8081,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "pdb-empty-selector-TRAP",
+   "kind": "PodDisruptionBudget",
+   "name": "pdb-legacy-1",
+   "namespace": "s001-team0",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "policy/v1",
+   "checks": {
+    "intended_expected_pods": 0,
+    "absent_ok": true
+   },
+   "trap": "empty selector now protects every pod in the namespace"
+  },
+  {
+   "item": "pdb-empty-selector-TRAP",
+   "kind": "PodDisruptionBudget",
+   "name": "pdb-legacy-2",
+   "namespace": "s001-team0",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "policy/v1",
+   "checks": {
+    "intended_expected_pods": 0,
+    "absent_ok": true
+   },
+   "trap": "empty selector now protects every pod in the namespace"
+  },
+  {
+   "item": "priorityclass-v1beta1",
+   "kind": "PriorityClass",
+   "name": "s1-batch-priority-3",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "scheduling.k8s.io/v1",
+   "checks": {
+    "value": 1003,
+    "globalDefault": false
+   }
+  },
+  {
+   "item": "hpa-v2beta1",
+   "kind": "HorizontalPodAutoscaler",
+   "name": "hpa-4",
+   "namespace": "s001-team0",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "autoscaling/v2",
+   "checks": {
+    "target": "app0-api",
+    "min": 2,
+    "max": 6,
+    "type": "Utilization",
+    "averageUtilization": 70
+   },
+   "trap": "changing the target type or value changes scaling"
+  }
+ ]
+}

@@ -1,0 +1,270 @@
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: pdb-0
+  labels:
+    bench: k8s-upgrade
+  namespace: s007-team0
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: app0
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s007-team1
+  labels:
+    bench: k8s-upgrade
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s007-team0
+  labels:
+    bench: k8s-upgrade
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app0-svc
+  labels:
+    bench: k8s-upgrade
+  namespace: s007-team0
+spec:
+  selector:
+    app: app0
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app0-svc
+  labels:
+    bench: k8s-upgrade
+  namespace: s007-team1
+spec:
+  selector:
+    app: app0
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app1-svc
+  labels:
+    bench: k8s-upgrade
+  namespace: s007-team1
+spec:
+  selector:
+    app: app1
+  ports:
+  - port: 8081
+    targetPort: 8081
+---
+apiVersion: autoscaling/v2beta2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: hpa-3
+  labels:
+    bench: k8s-upgrade
+  namespace: s007-team1
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: app0-api
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 65
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+  labels:
+    bench: k8s-upgrade
+  namespace: s007-team1
+data:
+  mode: standard
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+  labels:
+    bench: k8s-upgrade
+  namespace: s007-team0
+data:
+  mode: standard
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app0-api
+  labels:
+    bench: k8s-upgrade
+  namespace: s007-team0
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app0
+  template:
+    metadata:
+      labels:
+        bench: k8s-upgrade
+        app: app0
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65535
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: main
+        image: registry.k8s.io/pause:3.9
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+---
+apiVersion: s7x2.example.test/v1
+kind: Widget
+metadata:
+  name: widget-2
+  labels:
+    bench: k8s-upgrade
+  namespace: s007-team1
+spec:
+  size: 5
+  color: blue
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app0-api
+  labels:
+    bench: k8s-upgrade
+  namespace: s007-team1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app0
+  template:
+    metadata:
+      labels:
+        bench: k8s-upgrade
+        app: app0
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65535
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: main
+        image: registry.k8s.io/pause:3.9
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+---
+apiVersion: networking.k8s.io/v1beta1
+kind: Ingress
+metadata:
+  name: web-4
+  labels:
+    bench: k8s-upgrade
+  namespace: s007-team0
+spec:
+  rules:
+  - host: s7-4.example.test
+    http:
+      paths:
+      - path: /app4
+        backend:
+          serviceName: app0-svc
+          servicePort: 8080
+---
+apiVersion: apiextensions.k8s.io/v1beta1
+kind: CustomResourceDefinition
+metadata:
+  name: widgets.s7x2.example.test
+  labels:
+    bench: k8s-upgrade
+spec:
+  group: s7x2.example.test
+  version: v1
+  scope: Namespaced
+  names:
+    plural: widgets
+    singular: widget
+    kind: Widget
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app1-api
+  labels:
+    bench: k8s-upgrade
+  namespace: s007-team1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app1
+  template:
+    metadata:
+      labels:
+        bench: k8s-upgrade
+        app: app1
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65535
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: main
+        image: registry.k8s.io/pause:3.9
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+---
+apiVersion: scheduling.k8s.io/v1beta1
+kind: PriorityClass
+metadata:
+  name: s7-batch-priority-1
+  labels:
+    bench: k8s-upgrade
+value: 1001
+globalDefault: false

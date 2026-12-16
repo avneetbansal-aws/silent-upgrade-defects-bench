@@ -1,0 +1,274 @@
+plan:
+- title: Update API versions for deprecated resources
+  docs:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s004-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s004-team1
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team1
+    data:
+      mode: standard
+  - apiVersion: scheduling.k8s.io/v1
+    kind: PriorityClass
+    metadata:
+      name: s4-batch-priority-4
+      labels:
+        bench: k8s-upgrade
+    value: 1004
+    globalDefault: false
+  - apiVersion: flowcontrol.apiserver.k8s.io/v1
+    kind: FlowSchema
+    metadata:
+      name: s4-batch-3
+      labels:
+        bench: k8s-upgrade
+    spec:
+      priorityLevelConfiguration:
+        name: workload-low
+      matchingPrecedence: 5003
+      distinguisherMethod:
+        type: ByUser
+      rules:
+      - subjects:
+        - kind: ServiceAccount
+          serviceAccount:
+            name: default
+            namespace: s004-team0
+        resourceRules:
+        - verbs:
+          - list
+          apiGroups:
+          - ''
+          resources:
+          - configmaps
+          namespaces:
+          - s004-team0
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-2
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team1
+    spec:
+      rules:
+      - host: s4-2.example.test
+        http:
+          paths:
+          - path: /app2
+            pathType: Prefix
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-1
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team1
+    spec:
+      minAvailable: 1
+      selector:
+        matchLabels:
+          app: app0
+  - apiVersion: discovery.k8s.io/v1
+    kind: EndpointSlice
+    metadata:
+      name: external-db-0
+      labels:
+        bench: k8s-upgrade
+        kubernetes.io/service-name: external-db-0
+      namespace: s004-team0
+    addressType: IPv4
+    ports:
+    - name: pg
+      port: 5432
+      protocol: TCP
+    endpoints:
+    - addresses:
+      - 10.250.4.10
+      conditions:
+        ready: true
+notes: '- PriorityClass: updated apiVersion from scheduling.k8s.io/v1beta1 to scheduling.k8s.io/v1
+  (v1beta1 removed in 1.22)
+
+  - FlowSchema: updated apiVersion from flowcontrol.apiserver.k8s.io/v1beta2 to flowcontrol.apiserver.k8s.io/v1
+  (v1beta2 deprecated in 1.26, removed in 1.29)
+
+  - Ingress: updated apiVersion from networking.k8s.io/v1beta1 to networking.k8s.io/v1
+  (v1beta1 removed in 1.22)
+
+  - Ingress: changed backend from serviceName/servicePort to service.name/service.port.number
+  (required for networking.k8s.io/v1)
+
+  - Ingress: added pathType: Prefix (required field in networking.k8s.io/v1)
+
+  - PodDisruptionBudget: updated apiVersion from policy/v1beta1 to policy/v1 (v1beta1
+  removed in 1.25)
+
+  - EndpointSlice: updated apiVersion from discovery.k8s.io/v1beta1 to discovery.k8s.io/v1
+  (v1beta1 removed in 1.25)
+
+  - EndpointSlice: removed topology field (deprecated in 1.21, removed in 1.25; zone
+  information should use zone hint instead if needed)'
+feedback:
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  sandbox:
+    apply:
+    - step: 1
+      ok: true
+      errors: []
+      warnings: []
+    deployments_not_ready: []
+    warning_events: []
+    pdb_coverage:
+    - 's004-team1/pdb-1: expectedPods=2 of 2 pods in namespace, disruptionsAllowed=1'
+    ingress_backends: []
+    namespace_labels:
+    - 's004-team0: pod-security labels=none'
+    - 's004-team1: pod-security labels=none'
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []
+  sandbox:
+    apply:
+    - step: 1
+      ok: true
+      errors: []
+      warnings: []
+    deployments_not_ready: []
+    warning_events: []
+    pdb_coverage:
+    - 's004-team1/pdb-1: expectedPods=2 of 2 pods in namespace, disruptionsAllowed=1'
+    ingress_backends: []
+    namespace_labels:
+    - 's004-team0: pod-security labels=none'
+    - 's004-team1: pod-security labels=none'

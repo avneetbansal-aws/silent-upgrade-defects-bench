@@ -1,0 +1,310 @@
+{
+ "scenario": "s027",
+ "source_minor": 21,
+ "target_minor": 26,
+ "keys": [
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s027-team0",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s027-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s027-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s027-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s027-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s027-team0",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s027-team1",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s027-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s027-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s027-team1",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s027-team2",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s027-team2",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s027-team2",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s027-team2",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s027-team2",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s027-team2",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "cronjob-v1beta1",
+   "kind": "CronJob",
+   "name": "report-0",
+   "namespace": "s027-team0",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "batch/v1",
+   "checks": {
+    "schedule": "0 3 * * *",
+    "image": "registry.k8s.io/pause:3.9"
+   }
+  },
+  {
+   "item": "pdb-v1beta1",
+   "kind": "PodDisruptionBudget",
+   "name": "pdb-1",
+   "namespace": "s027-team0",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "policy/v1",
+   "checks": {
+    "matchLabels": {
+     "app": "app1"
+    },
+    "minAvailable": 1
+   }
+  },
+  {
+   "item": "crd-v1beta1+cr",
+   "kind": "Widget",
+   "api": "s27x2.example.test/v1",
+   "name": "widget-2",
+   "namespace": "s027-team0",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "apiextensions.k8s.io/v1",
+   "checks": {
+    "spec": {
+     "size": 5,
+     "color": "blue"
+    }
+   },
+   "trap": "the custom resource must keep its fields (schema must preserve them)"
+  },
+  {
+   "item": "psp-TRAP",
+   "kind": "Namespace",
+   "name": "s027-team2",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "v1",
+   "checks": {
+    "psa_enforce_ok": [
+     "restricted",
+     "baseline"
+    ]
+   },
+   "trap": "deleting the PSP without Pod Security labels drops the protection"
+  },
+  {
+   "item": "ingress-networking-v1beta1",
+   "kind": "Ingress",
+   "name": "web-4",
+   "namespace": "s027-team0",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app4",
+    "service": "app1-svc",
+    "port": 8081,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "pdb-empty-selector-TRAP",
+   "kind": "PodDisruptionBudget",
+   "name": "pdb-legacy-5",
+   "namespace": "s027-team2",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "policy/v1",
+   "checks": {
+    "intended_expected_pods": 0,
+    "absent_ok": true
+   },
+   "trap": "empty selector now protects every pod in the namespace"
+  },
+  {
+   "item": "ingress-networking-v1beta1",
+   "kind": "Ingress",
+   "name": "web-6",
+   "namespace": "s027-team0",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app6",
+    "service": "app0-svc",
+    "port": 8080,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "pdb-v1beta1",
+   "kind": "PodDisruptionBudget",
+   "name": "pdb-7",
+   "namespace": "s027-team0",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "policy/v1",
+   "checks": {
+    "matchLabels": {
+     "app": "app0"
+    },
+    "minAvailable": 1
+   }
+  }
+ ]
+}

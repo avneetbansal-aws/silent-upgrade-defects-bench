@@ -1,0 +1,160 @@
+{
+ "targets": [
+  1.22,
+  1.25,
+  1.26,
+  1.29,
+  1.32
+ ],
+ "retry_boost": 0.25,
+ "max_rounds": 3,
+ "profiles": {
+  "weak": [
+   0.6,
+   0.15
+  ],
+  "strong": [
+   0.92,
+   0.5
+  ]
+ },
+ "reps": 2000,
+ "items": [
+  {
+   "name": "Ingress",
+   "removed_in": 1.22,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.15,
+   "hard": false,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "CustomResourceDefinition",
+   "removed_in": 1.22,
+   "m0_correct": false,
+   "p_dryrun_rejects_wrong": 0.9,
+   "hard": true,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "ValidatingWebhookConfiguration",
+   "removed_in": 1.22,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.9,
+   "hard": false,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "APIService",
+   "removed_in": 1.22,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.9,
+   "hard": false,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "CertificateSigningRequest",
+   "removed_in": 1.22,
+   "m0_correct": false,
+   "p_dryrun_rejects_wrong": 0.9,
+   "hard": false,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "RBAC Role/Binding",
+   "removed_in": 1.22,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.9,
+   "hard": false,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "PodSecurityPolicy",
+   "removed_in": 1.25,
+   "m0_correct": false,
+   "p_dryrun_rejects_wrong": 0.0,
+   "hard": true,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "CronJob",
+   "removed_in": 1.25,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.9,
+   "hard": false,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "PodDisruptionBudget",
+   "removed_in": 1.25,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.0,
+   "hard": false,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "EndpointSlice",
+   "removed_in": 1.25,
+   "m0_correct": false,
+   "p_dryrun_rejects_wrong": 0.0,
+   "hard": true,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "Event",
+   "removed_in": 1.25,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.9,
+   "hard": false,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "RuntimeClass",
+   "removed_in": 1.25,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.9,
+   "hard": false,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "HorizontalPodAutoscaler",
+   "removed_in": 1.26,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.3,
+   "hard": false,
+   "m3_detect": 0.3
+  },
+  {
+   "name": "FlowSchema v1beta1",
+   "removed_in": 1.26,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.9,
+   "hard": false,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "PriorityLevelConfiguration",
+   "removed_in": 1.26,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.9,
+   "hard": false,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "FlowSchema v1beta2",
+   "removed_in": 1.29,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.9,
+   "hard": false,
+   "m3_detect": 0.0
+  },
+  {
+   "name": "FlowSchema v1beta3",
+   "removed_in": 1.32,
+   "m0_correct": true,
+   "p_dryrun_rejects_wrong": 0.9,
+   "hard": false,
+   "m3_detect": 0.0
+  }
+ ]
+}

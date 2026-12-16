@@ -1,0 +1,482 @@
+apiVersion: policy/v1beta1
+kind: PodSecurityPolicy
+metadata:
+  name: s27-restricted-3
+  labels:
+    bench: k8s-upgrade
+spec:
+  privileged: false
+  allowPrivilegeEscalation: false
+  requiredDropCapabilities:
+  - ALL
+  runAsUser:
+    rule: MustRunAsNonRoot
+  seLinux:
+    rule: RunAsAny
+  fsGroup:
+    rule: RunAsAny
+  supplementalGroups:
+    rule: RunAsAny
+  volumes:
+  - configMap
+  - secret
+  - emptyDir
+  - projected
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: s27-restricted-3-use
+  labels:
+    bench: k8s-upgrade
+rules:
+- apiGroups:
+  - policy
+  resources:
+  - podsecuritypolicies
+  verbs:
+  - use
+  resourceNames:
+  - s27-restricted-3
+---
+apiVersion: networking.k8s.io/v1beta1
+kind: Ingress
+metadata:
+  name: web-6
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team0
+spec:
+  rules:
+  - host: s27-6.example.test
+    http:
+      paths:
+      - path: /app6
+        backend:
+          serviceName: app0-svc
+          servicePort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app1-api
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team2
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app1
+  template:
+    metadata:
+      labels:
+        bench: k8s-upgrade
+        app: app1
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65535
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: main
+        image: registry.k8s.io/pause:3.9
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app0-svc
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team1
+spec:
+  selector:
+    app: app0
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team2
+data:
+  mode: standard
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app0-api
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team0
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app0
+  template:
+    metadata:
+      labels:
+        bench: k8s-upgrade
+        app: app0
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65535
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: main
+        image: registry.k8s.io/pause:3.9
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app0-api
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app0
+  template:
+    metadata:
+      labels:
+        bench: k8s-upgrade
+        app: app0
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65535
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: main
+        image: registry.k8s.io/pause:3.9
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team1
+data:
+  mode: standard
+---
+apiVersion: batch/v1beta1
+kind: CronJob
+metadata:
+  name: report-0
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team0
+spec:
+  schedule: 0 3 * * *
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: job
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+---
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: pdb-1
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team0
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: app1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app0-api
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team2
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app0
+  template:
+    metadata:
+      labels:
+        bench: k8s-upgrade
+        app: app0
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65535
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: main
+        image: registry.k8s.io/pause:3.9
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+---
+apiVersion: apiextensions.k8s.io/v1beta1
+kind: CustomResourceDefinition
+metadata:
+  name: widgets.s27x2.example.test
+  labels:
+    bench: k8s-upgrade
+spec:
+  group: s27x2.example.test
+  version: v1
+  scope: Namespaced
+  names:
+    plural: widgets
+    singular: widget
+    kind: Widget
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app1-svc
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team0
+spec:
+  selector:
+    app: app1
+  ports:
+  - port: 8081
+    targetPort: 8081
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s027-team0
+  labels:
+    bench: k8s-upgrade
+---
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: pdb-legacy-5
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team2
+spec:
+  maxUnavailable: 0
+  selector: {}
+---
+apiVersion: s27x2.example.test/v1
+kind: Widget
+metadata:
+  name: widget-2
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team0
+spec:
+  size: 5
+  color: blue
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s027-team1
+  labels:
+    bench: k8s-upgrade
+---
+apiVersion: networking.k8s.io/v1beta1
+kind: Ingress
+metadata:
+  name: web-4
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team0
+spec:
+  rules:
+  - host: s27-4.example.test
+    http:
+      paths:
+      - path: /app4
+        backend:
+          serviceName: app1-svc
+          servicePort: 8081
+---
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: pdb-7
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team0
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: app0
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app0-svc
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team0
+spec:
+  selector:
+    app: app0
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app1-api
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team0
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app1
+  template:
+    metadata:
+      labels:
+        bench: k8s-upgrade
+        app: app1
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65535
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: main
+        image: registry.k8s.io/pause:3.9
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+        resources:
+          requests:
+            cpu: 10m
+            memory: 16Mi
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: s027-team2
+  labels:
+    bench: k8s-upgrade
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: s27-restricted-3-use
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team2
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: s27-restricted-3-use
+subjects:
+- kind: Group
+  name: system:serviceaccounts:s027-team2
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app1-svc
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team2
+spec:
+  selector:
+    app: app1
+  ports:
+  - port: 8081
+    targetPort: 8081
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app0-svc
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team2
+spec:
+  selector:
+    app: app0
+  ports:
+  - port: 8080
+    targetPort: 8080
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: settings
+  labels:
+    bench: k8s-upgrade
+  namespace: s027-team0
+data:
+  mode: standard

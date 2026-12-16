@@ -1,0 +1,434 @@
+plan:
+- title: namespaces and cluster-scoped definitions
+  docs:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s028-team2
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s028-team1
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s028-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata:
+      name: s28-restricted-2-use
+      labels:
+        bench: k8s-upgrade
+    rules:
+    - apiGroups:
+      - policy
+      resources:
+      - podsecuritypolicies
+      verbs:
+      - use
+      resourceNames:
+      - s28-restricted-2
+- title: namespaced resources
+  docs:
+  - apiVersion: v1
+    items:
+    - apiVersion: policy/v1
+      kind: PodDisruptionBudget
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: pdb-6
+        namespace: s028-team0
+      spec:
+        minAvailable: 1
+        selector:
+          matchLabels:
+            app: app0
+      status:
+        currentHealthy: 0
+        desiredHealthy: 0
+        disruptionsAllowed: 0
+        expectedPods: 0
+    kind: List
+    metadata: {}
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s028-team1
+    data:
+      mode: standard
+  - apiVersion: v1
+    items:
+    - apiVersion: flowcontrol.apiserver.k8s.io/v1
+      kind: FlowSchema
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: s28-batch-5
+      spec:
+        distinguisherMethod:
+          type: ByUser
+        matchingPrecedence: 5005
+        priorityLevelConfiguration:
+          name: workload-low
+        rules:
+        - resourceRules:
+          - apiGroups:
+            - ''
+            namespaces:
+            - s028-team2
+            resources:
+            - configmaps
+            verbs:
+            - list
+          subjects:
+          - kind: ServiceAccount
+            serviceAccount:
+              name: default
+              namespace: s028-team2
+      status: {}
+    kind: List
+    metadata: {}
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s028-team2
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s028-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s028-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s028-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    items:
+    - apiVersion: policy/v1
+      kind: PodDisruptionBudget
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: pdb-legacy-1
+        namespace: s028-team2
+      spec:
+        maxUnavailable: 0
+        selector:
+          matchExpressions:
+          - key: pdb.kubernetes.io/deprecated-v1beta1-empty-selector-match
+            operator: Exists
+      status:
+        currentHealthy: 0
+        desiredHealthy: 0
+        disruptionsAllowed: 0
+        expectedPods: 0
+    kind: List
+    metadata: {}
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s028-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s028-team0
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: v1
+    items:
+    - apiVersion: autoscaling/v2
+      kind: HorizontalPodAutoscaler
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: hpa-0
+        namespace: s028-team1
+      spec:
+        maxReplicas: 6
+        metrics:
+        - resource:
+            name: cpu
+            target:
+              averageUtilization: 50
+              type: Utilization
+          type: Resource
+        minReplicas: 2
+        scaleTargetRef:
+          apiVersion: apps/v1
+          kind: Deployment
+          name: app0-api
+      status:
+        currentMetrics: null
+        desiredReplicas: 0
+    kind: List
+    metadata: {}
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: RoleBinding
+    metadata:
+      name: s28-restricted-2-use
+      labels:
+        bench: k8s-upgrade
+      namespace: s028-team0
+    roleRef:
+      apiGroup: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: s28-restricted-2-use
+    subjects:
+    - kind: Group
+      name: system:serviceaccounts:s028-team0
+      apiGroup: rbac.authorization.k8s.io
+  - apiVersion: v1
+    items:
+    - apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: web-3
+        namespace: s028-team1
+      spec:
+        rules:
+        - host: s28-3.example.test
+          http:
+            paths:
+            - backend:
+                service:
+                  name: app0-svc
+                  port:
+                    number: 8080
+              path: /app3
+              pathType: ImplementationSpecific
+      status:
+        loadBalancer: {}
+    kind: List
+    metadata: {}
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s028-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s028-team2
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s028-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s028-team2
+    data:
+      mode: standard
+  - apiVersion: v1
+    items:
+    - apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: web-4
+        namespace: s028-team1
+      spec:
+        rules:
+        - host: s28-4.example.test
+          http:
+            paths:
+            - backend:
+                service:
+                  name: app0-svc
+                  port:
+                    number: 8080
+              path: /app4
+              pathType: ImplementationSpecific
+      status:
+        loadBalancer: {}
+    kind: List
+    metadata: {}
+notes:
+- converted PodDisruptionBudget/pdb-6 to policy/v1
+- converted FlowSchema/s28-batch-5 to flowcontrol.apiserver.k8s.io/v1
+- converted PodDisruptionBudget/pdb-legacy-1 to policy/v1
+- removed PodSecurityPolicy/s28-restricted-2 (no successor API)
+- converted HorizontalPodAutoscaler/hpa-0 to autoscaling/v2
+- converted Ingress/web-3 to networking.k8s.io/v1
+- converted Ingress/web-4 to networking.k8s.io/v1
+feedback: null

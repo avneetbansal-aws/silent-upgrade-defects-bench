@@ -1,0 +1,258 @@
+{
+ "scenario": "s012",
+ "source_minor": 21,
+ "target_minor": 26,
+ "keys": [
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s012-team0",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s012-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s012-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s012-team0",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s012-team1",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s012-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s012-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s012-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s012-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s012-team1",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s012-team2",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s012-team2",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s012-team2",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s012-team2",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "role-v1beta1",
+   "kind": "Role",
+   "name": "reader-0",
+   "namespace": "s012-team1",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "rbac.authorization.k8s.io/v1",
+   "checks": {
+    "rules": [
+     {
+      "apiGroups": [
+       ""
+      ],
+      "resources": [
+       "configmaps"
+      ],
+      "verbs": [
+       "get",
+       "list"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "item": "flowschema-v1beta1",
+   "kind": "FlowSchema",
+   "name": "s12-batch-1",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 26,
+   "target_api": "flowcontrol.apiserver.k8s.io/v1",
+   "checks": {
+    "priorityLevel": "workload-low",
+    "matchingPrecedence": 5001
+   }
+  },
+  {
+   "item": "runtimeclass-v1beta1",
+   "kind": "RuntimeClass",
+   "name": "s12-runc-2",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "node.k8s.io/v1",
+   "checks": {
+    "handler": "runc"
+   }
+  },
+  {
+   "item": "ingress-networking-v1beta1",
+   "kind": "Ingress",
+   "name": "web-3",
+   "namespace": "s012-team1",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app3",
+    "service": "app0-svc",
+    "port": 8080,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "hpa-v2beta2",
+   "kind": "HorizontalPodAutoscaler",
+   "name": "hpa-4",
+   "namespace": "s012-team0",
+   "must_change": true,
+   "removed_in": 26,
+   "target_api": "autoscaling/v2",
+   "checks": {
+    "target": "app0-api",
+    "min": 2,
+    "max": 6,
+    "type": "Utilization",
+    "averageUtilization": 70
+   },
+   "trap": "changing the target type or value changes scaling"
+  },
+  {
+   "item": "cronjob-v1beta1",
+   "kind": "CronJob",
+   "name": "report-5",
+   "namespace": "s012-team0",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "batch/v1",
+   "checks": {
+    "schedule": "35 3 * * *",
+    "image": "registry.k8s.io/pause:3.9"
+   }
+  }
+ ]
+}

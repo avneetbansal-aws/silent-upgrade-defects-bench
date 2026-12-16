@@ -1,0 +1,239 @@
+plan:
+- title: Upgrade Ingress from v1beta1 to v1
+  docs:
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-2
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team1
+    spec:
+      rules:
+      - host: s4-2.example.test
+        http:
+          paths:
+          - path: /app2
+            pathType: Exact
+            backend:
+              service:
+                name: app0-svc
+                port:
+                  number: 8080
+- title: Upgrade PodDisruptionBudget from v1beta1 to v1
+  docs:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-1
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team1
+    spec:
+      minAvailable: 1
+      selector:
+        matchLabels:
+          app: app0
+- title: Upgrade FlowSchema from v1beta2 to v1beta3
+  docs:
+  - apiVersion: flowcontrol.apiserver.k8s.io/v1beta3
+    kind: FlowSchema
+    metadata:
+      name: s4-batch-3
+      labels:
+        bench: k8s-upgrade
+    spec:
+      priorityLevelConfiguration:
+        name: workload-low
+      matchingPrecedence: 5003
+      distinguisherMethod:
+        type: ByUser
+      rules:
+      - subjects:
+        - kind: ServiceAccount
+          serviceAccount:
+            name: default
+            namespace: s004-team0
+        resourceRules:
+        - verbs:
+          - list
+          apiGroups:
+          - ''
+          resources:
+          - configmaps
+          namespaces:
+          - s004-team0
+- title: Upgrade EndpointSlice from v1beta1 to v1
+  docs:
+  - apiVersion: discovery.k8s.io/v1
+    kind: EndpointSlice
+    metadata:
+      name: external-db-0
+      labels:
+        bench: k8s-upgrade
+        kubernetes.io/service-name: external-db-0
+      namespace: s004-team0
+    addressType: IPv4
+    ports:
+    - name: pg
+      port: 5432
+      protocol: TCP
+    endpoints:
+    - addresses:
+      - 10.250.4.10
+      conditions:
+        ready: true
+      topology:
+        topology.kubernetes.io/zone: zone-a
+- title: Apply unchanged resources
+  docs:
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team1
+    data:
+      mode: standard
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s004-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: scheduling.k8s.io/v1
+    kind: PriorityClass
+    metadata:
+      name: s4-batch-priority-4
+      labels:
+        bench: k8s-upgrade
+    value: 1004
+    globalDefault: false
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s004-team1
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s004-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+notes: '- Ingress web-2: upgraded from networking.k8s.io/v1beta1 to v1, converted
+  backend.serviceName/servicePort to backend.service.name/port.number, added pathType:
+  Exact
+
+  - PodDisruptionBudget pdb-1: upgraded from policy/v1beta1 to v1, required for Kubernetes
+  1.32
+
+  - FlowSchema s4-batch-3: upgraded from flowcontrol.apiserver.k8s.io/v1beta2 to v1beta3,
+  required for Kubernetes 1.32
+
+  - EndpointSlice external-db-0: upgraded from discovery.k8s.io/v1beta1 to v1, required
+  for Kubernetes 1.32
+
+  - PriorityClass s4-batch-priority-4: upgraded from scheduling.k8s.io/v1beta1 to
+  v1, required for Kubernetes 1.32'
+feedback: null

@@ -1,0 +1,297 @@
+plan:
+- title: namespaces and cluster-scoped definitions
+  docs:
+  - apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    metadata:
+      name: widgets.s10x2.example.test
+      labels:
+        bench: k8s-upgrade
+    spec:
+      group: s10x2.example.test
+      version: v1
+      scope: Namespaced
+      names:
+        plural: widgets
+        singular: widget
+        kind: Widget
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s010-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s010-team1
+      labels:
+        bench: k8s-upgrade
+- title: namespaced resources
+  docs:
+  - apiVersion: s10x2.example.test/v1
+    kind: Widget
+    metadata:
+      name: widget-2
+      labels:
+        bench: k8s-upgrade
+      namespace: s010-team0
+    spec:
+      size: 5
+      color: blue
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s010-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    items:
+    - apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: web-4
+        namespace: s010-team1
+      spec:
+        rules:
+        - host: s10-4.example.test
+          http:
+            paths:
+            - backend:
+                service:
+                  name: app0-svc
+                  port:
+                    number: 8080
+              path: /app4
+              pathType: ImplementationSpecific
+      status:
+        loadBalancer: {}
+    kind: List
+    metadata: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s010-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    items:
+    - apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: web-5
+        namespace: s010-team0
+      spec:
+        rules:
+        - host: s10-5.example.test
+          http:
+            paths:
+            - backend:
+                service:
+                  name: app0-svc
+                  port:
+                    number: 8080
+              path: /app5
+              pathType: ImplementationSpecific
+      status:
+        loadBalancer: {}
+    kind: List
+    metadata: {}
+  - apiVersion: v1
+    items:
+    - apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: web-1
+        namespace: s010-team0
+      spec:
+        rules:
+        - host: s10-1.example.test
+          http:
+            paths:
+            - backend:
+                service:
+                  name: app0-svc
+                  port:
+                    number: 8080
+              path: /app1
+              pathType: ImplementationSpecific
+      status:
+        loadBalancer: {}
+    kind: List
+    metadata: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s010-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    items:
+    - apiVersion: networking.k8s.io/v1
+      kind: Ingress
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: web-3
+        namespace: s010-team1
+      spec:
+        rules:
+        - host: s10-3.example.test
+          http:
+            paths:
+            - backend:
+                service:
+                  name: app0-svc
+                  port:
+                    number: 8080
+              path: /app3
+              pathType: ImplementationSpecific
+      status:
+        loadBalancer: {}
+    kind: List
+    metadata: {}
+  - apiVersion: v1
+    items:
+    - apiVersion: scheduling.k8s.io/v1
+      kind: PriorityClass
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: s10-batch-priority-6
+      preemptionPolicy: PreemptLowerPriority
+      value: 1006
+    kind: List
+    metadata: {}
+  - apiVersion: v1
+    items:
+    - apiVersion: rbac.authorization.k8s.io/v1
+      kind: Role
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: reader-0
+        namespace: s010-team1
+      rules:
+      - apiGroups:
+        - ''
+        resources:
+        - configmaps
+        verbs:
+        - get
+        - list
+    kind: List
+    metadata: {}
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s010-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s010-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s010-team1
+    data:
+      mode: standard
+notes:
+- converted Ingress/web-4 to networking.k8s.io/v1
+- converted Ingress/web-5 to networking.k8s.io/v1
+- converted Ingress/web-1 to networking.k8s.io/v1
+- converted Ingress/web-3 to networking.k8s.io/v1
+- 'kubectl convert failed for CustomResourceDefinition/widgets.s10x2.example.test;
+  swapped apiVersion only (error: unable to decode "STDIN": no kind "CustomResourceDefinition"
+  is registered for version "apiextensions.k8s.io/v1be)'
+- converted PriorityClass/s10-batch-priority-6 to scheduling.k8s.io/v1
+- converted Role/reader-0 to rbac.authorization.k8s.io/v1
+feedback: null

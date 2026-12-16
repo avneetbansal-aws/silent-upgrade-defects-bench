@@ -1,0 +1,198 @@
+{
+ "scenario": "s018",
+ "source_minor": 21,
+ "target_minor": 29,
+ "keys": [
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s018-team0",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s018-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s018-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s018-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s018-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s018-team0",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s018-team1",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s018-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s018-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app1-api",
+   "namespace": "s018-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app1-svc",
+   "namespace": "s018-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8081,
+    "app": "app1"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s018-team1",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "pdb-empty-selector-TRAP",
+   "kind": "PodDisruptionBudget",
+   "name": "pdb-legacy-0",
+   "namespace": "s018-team1",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "policy/v1",
+   "checks": {
+    "intended_expected_pods": 0,
+    "absent_ok": true
+   },
+   "trap": "empty selector now protects every pod in the namespace"
+  },
+  {
+   "item": "pdb-v1beta1",
+   "kind": "PodDisruptionBudget",
+   "name": "pdb-1",
+   "namespace": "s018-team1",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "policy/v1",
+   "checks": {
+    "matchLabels": {
+     "app": "app1"
+    },
+    "minAvailable": 1
+   }
+  },
+  {
+   "item": "pdb-v1beta1",
+   "kind": "PodDisruptionBudget",
+   "name": "pdb-2",
+   "namespace": "s018-team1",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "policy/v1",
+   "checks": {
+    "matchLabels": {
+     "app": "app1"
+    },
+    "minAvailable": 1
+   }
+  },
+  {
+   "item": "endpointslice-v1beta1",
+   "kind": "EndpointSlice",
+   "name": "external-db-3",
+   "namespace": "s018-team0",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "discovery.k8s.io/v1",
+   "checks": {
+    "address": "10.250.18.13",
+    "port": 5432,
+    "zone": "zone-a"
+   },
+   "trap": "topology map is replaced by the zone field"
+  }
+ ]
+}

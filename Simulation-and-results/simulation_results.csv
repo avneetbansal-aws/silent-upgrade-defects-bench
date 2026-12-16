@@ -1,0 +1,8 @@
+method,profile,accepted_rate,semantic_success,item_correct,silent_defects_per_scenario,silent_among_accepted
+M0,n/a,0.1,0.1,0.7268,0.0,0.0
+M1,weak,0.0789,0.014,0.5072,1.1947,0.8221
+M1,strong,0.5085,0.2942,0.8332,0.4819,0.4213
+M2,weak,0.9106,0.2108,0.7904,1.2657,0.7685
+M2,strong,0.9994,0.5843,0.9241,0.4904,0.4154
+M3,weak,0.9114,0.2149,0.793,1.2495,0.7642
+M3,strong,0.9993,0.5894,0.9252,0.4831,0.4102

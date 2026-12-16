@@ -1,0 +1,450 @@
+plan:
+- title: Update API versions for deprecated resources
+  docs:
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-legacy-0
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team1
+    spec:
+      maxUnavailable: 0
+      selector: {}
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team2
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s011-team0
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team0
+    data:
+      mode: standard
+  - apiVersion: scheduling.k8s.io/v1
+    kind: PriorityClass
+    metadata:
+      name: s11-batch-priority-2
+      labels:
+        bench: k8s-upgrade
+    value: 1002
+    globalDefault: false
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-1
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team1
+    spec:
+      minAvailable: 1
+      selector:
+        matchLabels:
+          app: app0
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s011-team2
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team1
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: ClusterRole
+    metadata:
+      name: s11-restricted-7-use
+      labels:
+        bench: k8s-upgrade
+    rules:
+    - apiGroups:
+      - policy
+      resources:
+      - podsecuritypolicies
+      verbs:
+      - use
+      resourceNames:
+      - s11-restricted-7
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team2
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s011-team1
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: node.k8s.io/v1
+    kind: RuntimeClass
+    metadata:
+      name: s11-runc-5
+      labels:
+        bench: k8s-upgrade
+    handler: runc
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team2
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: policy/v1
+    kind: PodDisruptionBudget
+    metadata:
+      name: pdb-3
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team0
+    spec:
+      minAvailable: 1
+      selector:
+        matchLabels:
+          app: app1
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team1
+    data:
+      mode: standard
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-4
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team1
+    spec:
+      rules:
+      - host: s11-4.example.test
+        http:
+          paths:
+          - path: /app4
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: app1-svc
+                port:
+                  number: 8081
+  - apiVersion: networking.k8s.io/v1
+    kind: Ingress
+    metadata:
+      name: web-6
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team0
+    spec:
+      rules:
+      - host: s11-6.example.test
+        http:
+          paths:
+          - path: /app6
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: app1-svc
+                port:
+                  number: 8081
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team0
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: rbac.authorization.k8s.io/v1
+    kind: RoleBinding
+    metadata:
+      name: s11-restricted-7-use
+      labels:
+        bench: k8s-upgrade
+      namespace: s011-team1
+    roleRef:
+      apiGroup: rbac.authorization.k8s.io
+      kind: ClusterRole
+      name: s11-restricted-7-use
+    subjects:
+    - kind: Group
+      name: system:serviceaccounts:s011-team1
+      apiGroup: rbac.authorization.k8s.io
+notes: '- PodDisruptionBudget pdb-legacy-0: migrated from policy/v1beta1 to policy/v1
+  (v1beta1 removed in 1.25)
+
+  - PodDisruptionBudget pdb-1: migrated from policy/v1beta1 to policy/v1 (v1beta1
+  removed in 1.25)
+
+  - PodDisruptionBudget pdb-3: migrated from policy/v1beta1 to policy/v1 (v1beta1
+  removed in 1.25)
+
+  - PriorityClass s11-batch-priority-2: migrated from scheduling.k8s.io/v1beta1 to
+  scheduling.k8s.io/v1 (v1beta1 removed in 1.22)
+
+  - RuntimeClass s11-runc-5: migrated from node.k8s.io/v1beta1 to node.k8s.io/v1 (v1beta1
+  removed in 1.22)
+
+  - Ingress web-4: migrated from networking.k8s.io/v1beta1 to networking.k8s.io/v1,
+  changed backend format to service/port structure, added pathType field (required
+  in v1)
+
+  - Ingress web-6: migrated from networking.k8s.io/v1beta1 to networking.k8s.io/v1,
+  changed backend format to service/port structure, added pathType field (required
+  in v1)
+
+  - PodSecurityPolicy s11-restricted-7: removed (PSP deprecated in 1.21, removed in
+  1.25)'
+feedback:
+- dry_run:
+  - step: 1
+    ok: false
+    errors:
+    - 'Error from server (BadRequest): error when creating "STDIN": PodDisruptionBudget
+      in version "v1" cannot be handled as a PodDisruptionBudget: strict decoding
+      error: unknown field "spec.unhealthyPodEvictionPolicy"'
+    - 'Error from server (BadRequest): error when creating "STDIN": PodDisruptionBudget
+      in version "v1" cannot be handled as a PodDisruptionBudget: strict decoding
+      error: unknown field "spec.unhealthyPodEvictionPolicy"'
+    - 'Error from server (BadRequest): error when creating "STDIN": PodDisruptionBudget
+      in version "v1" cannot be handled as a PodDisruptionBudget: strict decoding
+      error: unknown field "spec.unhealthyPodEvictionPolicy"'
+    warnings: []
+- dry_run:
+  - step: 1
+    ok: true
+    errors: []
+    warnings: []

@@ -1,0 +1,322 @@
+plan:
+- title: namespaces and cluster-scoped definitions
+  docs:
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s019-team1
+      labels:
+        bench: k8s-upgrade
+  - apiVersion: v1
+    kind: Namespace
+    metadata:
+      name: s019-team0
+      labels:
+        bench: k8s-upgrade
+- title: namespaced resources
+  docs:
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s019-team1
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s019-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s019-team0
+    data:
+      mode: standard
+  - apiVersion: v1
+    items:
+    - apiVersion: flowcontrol.apiserver.k8s.io/v1
+      kind: FlowSchema
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: s19-batch-3
+      spec:
+        distinguisherMethod:
+          type: ByUser
+        matchingPrecedence: 5003
+        priorityLevelConfiguration:
+          name: workload-low
+        rules:
+        - resourceRules:
+          - apiGroups:
+            - ''
+            namespaces:
+            - s019-team1
+            resources:
+            - configmaps
+            verbs:
+            - list
+          subjects:
+          - kind: ServiceAccount
+            serviceAccount:
+              name: default
+              namespace: s019-team1
+      status: {}
+    kind: List
+    metadata: {}
+  - apiVersion: v1
+    kind: ConfigMap
+    metadata:
+      name: settings
+      labels:
+        bench: k8s-upgrade
+      namespace: s019-team1
+    data:
+      mode: standard
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s019-team0
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s019-team1
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    items:
+    - apiVersion: policy/v1
+      kind: PodDisruptionBudget
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: pdb-1
+        namespace: s019-team1
+      spec:
+        minAvailable: 1
+        selector:
+          matchLabels:
+            app: app0
+      status:
+        currentHealthy: 0
+        desiredHealthy: 0
+        disruptionsAllowed: 0
+        expectedPods: 0
+    kind: List
+    metadata: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app1-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s019-team0
+    spec:
+      selector:
+        app: app1
+      ports:
+      - port: 8081
+        targetPort: 8081
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app1-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s019-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app1
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app1
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      name: app0-svc
+      labels:
+        bench: k8s-upgrade
+      namespace: s019-team1
+    spec:
+      selector:
+        app: app0
+      ports:
+      - port: 8080
+        targetPort: 8080
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: app0-api
+      labels:
+        bench: k8s-upgrade
+      namespace: s019-team0
+    spec:
+      replicas: 2
+      selector:
+        matchLabels:
+          app: app0
+      template:
+        metadata:
+          labels:
+            bench: k8s-upgrade
+            app: app0
+        spec:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65535
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: main
+            image: registry.k8s.io/pause:3.9
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 16Mi
+  - apiVersion: v1
+    items:
+    - apiVersion: storage.k8s.io/v1
+      capacity: 100Gi
+      kind: CSIStorageCapacity
+      metadata:
+        labels:
+          bench: k8s-upgrade
+        name: capacity-0
+        namespace: s019-team1
+      storageClassName: standard
+    kind: List
+    metadata: {}
+  - apiVersion: v1
+    items:
+    - addressType: IPv4
+      apiVersion: discovery.k8s.io/v1
+      endpoints:
+      - addresses:
+        - 10.250.19.12
+        conditions:
+          ready: true
+        zone: zone-a
+      kind: EndpointSlice
+      metadata:
+        labels:
+          bench: k8s-upgrade
+          kubernetes.io/service-name: external-db-2
+        name: external-db-2
+        namespace: s019-team1
+      ports:
+      - name: pg
+        port: 5432
+        protocol: TCP
+    kind: List
+    metadata: {}
+notes:
+- converted FlowSchema/s19-batch-3 to flowcontrol.apiserver.k8s.io/v1
+- converted PodDisruptionBudget/pdb-1 to policy/v1
+- converted CSIStorageCapacity/capacity-0 to storage.k8s.io/v1
+- converted EndpointSlice/external-db-2 to discovery.k8s.io/v1
+feedback: null

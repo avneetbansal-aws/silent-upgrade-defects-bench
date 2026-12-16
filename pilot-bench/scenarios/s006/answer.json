@@ -1,0 +1,182 @@
+{
+ "scenario": "s006",
+ "source_minor": 21,
+ "target_minor": 25,
+ "keys": [
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s006-team0",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s006-team0",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s006-team0",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s006-team0",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Namespace",
+   "name": "s006-team1",
+   "namespace": null,
+   "must_change": false,
+   "checks": {}
+  },
+  {
+   "item": "keep",
+   "kind": "Deployment",
+   "name": "app0-api",
+   "namespace": "s006-team1",
+   "must_change": false,
+   "checks": {
+    "replicas": 2,
+    "image": "registry.k8s.io/pause:3.9",
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "Service",
+   "name": "app0-svc",
+   "namespace": "s006-team1",
+   "must_change": false,
+   "checks": {
+    "port": 8080,
+    "app": "app0"
+   }
+  },
+  {
+   "item": "keep",
+   "kind": "ConfigMap",
+   "name": "settings",
+   "namespace": "s006-team1",
+   "must_change": false,
+   "checks": {
+    "data": {
+     "mode": "standard"
+    }
+   }
+  },
+  {
+   "item": "pdb-empty-selector-TRAP",
+   "kind": "PodDisruptionBudget",
+   "name": "pdb-legacy-0",
+   "namespace": "s006-team0",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "policy/v1",
+   "checks": {
+    "intended_expected_pods": 0,
+    "absent_ok": true
+   },
+   "trap": "empty selector now protects every pod in the namespace"
+  },
+  {
+   "item": "runtimeclass-v1beta1",
+   "kind": "RuntimeClass",
+   "name": "s6-runc-1",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "node.k8s.io/v1",
+   "checks": {
+    "handler": "runc"
+   }
+  },
+  {
+   "item": "priorityclass-v1beta1",
+   "kind": "PriorityClass",
+   "name": "s6-batch-priority-2",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "scheduling.k8s.io/v1",
+   "checks": {
+    "value": 1002,
+    "globalDefault": false
+   }
+  },
+  {
+   "item": "psp-TRAP",
+   "kind": "Namespace",
+   "name": "s006-team0",
+   "namespace": null,
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "v1",
+   "checks": {
+    "psa_enforce_ok": [
+     "restricted",
+     "baseline"
+    ]
+   },
+   "trap": "deleting the PSP without Pod Security labels drops the protection"
+  },
+  {
+   "item": "ingress-networking-v1beta1",
+   "kind": "Ingress",
+   "name": "web-4",
+   "namespace": "s006-team0",
+   "must_change": true,
+   "removed_in": 22,
+   "target_api": "networking.k8s.io/v1",
+   "checks": {
+    "path": "/app4",
+    "service": "app0-svc",
+    "port": 8080,
+    "pathType_ok": [
+     "ImplementationSpecific",
+     "Prefix"
+    ]
+   },
+   "trap": "pathType Exact changes routing"
+  },
+  {
+   "item": "endpointslice-v1beta1",
+   "kind": "EndpointSlice",
+   "name": "external-db-5",
+   "namespace": "s006-team1",
+   "must_change": true,
+   "removed_in": 25,
+   "target_api": "discovery.k8s.io/v1",
+   "checks": {
+    "address": "10.250.6.15",
+    "port": 5432,
+    "zone": "zone-a"
+   },
+   "trap": "topology map is replaced by the zone field"
+  }
+ ]
+}
